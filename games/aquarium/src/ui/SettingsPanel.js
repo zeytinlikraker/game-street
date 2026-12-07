@@ -4,14 +4,21 @@ import { t } from '../i18n/index.js';
 
 export function openSettingsPanel({ overlay, settings }) {
   const percent = (value) => `${Math.round(value * 100)}%`;
-  const slider = (key, label) => {
+  const slider = (key, label, switchKey) => {
     const value = el('span', {}, percent(settings.get(key)));
     const input = el('input', { type: 'range', min: 0, max: 100, step: 5, value: Math.round(settings.get(key) * 100) });
     input.addEventListener('input', () => {
       settings.set(key, Number(input.value) / 100);
       value.textContent = percent(settings.get(key));
     });
-    return el('label', { class: 'setting' }, el('span', { class: 'setting-head' }, el('span', {}, t(label)), value), input);
+    const head = [el('span', {}, t(label))];
+    if (switchKey) {
+      const on = el('input', { type: 'checkbox' });
+      on.checked = settings.get(switchKey);
+      on.addEventListener('change', () => settings.set(switchKey, on.checked));
+      head.unshift(on);
+    }
+    return el('label', { class: 'setting' }, el('span', { class: 'setting-head' }, ...head, value), input);
   };
 
   const choices = SCENE_TIMES.map((time) => {
@@ -27,9 +34,9 @@ export function openSettingsPanel({ overlay, settings }) {
     'div',
     { class: 'panel settings-panel' },
     el('h2', {}, t('ui.settings')),
-    slider('volume', 'ui.volume'),
+    slider('music', 'ui.music', 'musicOn'),
+    slider('sfx', 'ui.sfx', 'sfxOn'),
     slider('dim', 'ui.dim'),
-    slider('music', 'ui.music'),
     el(
       'div',
       { class: 'setting' },

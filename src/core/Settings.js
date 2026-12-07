@@ -1,4 +1,5 @@
 import { detectLang, LANGS } from '../i18n/index.js';
+import { AUDIO_FIELDS, loadAudio, saveAudio } from '../../shared/audioSettings.js';
 
 export const KEY = 'game_street_settings';
 export const TIMES = ['auto', 'day', 'dusk', 'night'];
@@ -48,7 +49,8 @@ export default class Settings {
     } catch {
       raw = null;
     }
-    this.data = sanitize(raw);
+    this.audio = loadAudio(storage, raw);
+    this.data = sanitize({ ...raw, ...this.audio });
   }
 
   get lang() {
@@ -63,8 +65,10 @@ export default class Settings {
     const next = sanitize({ ...this.data, [key]: value });
     if (JSON.stringify(next) === JSON.stringify(this.data)) return;
     this.data = next;
+    if (AUDIO_FIELDS.includes(key)) this.audio = saveAudio(this.storage, next);
+    const own = Object.fromEntries(Object.entries(next).filter(([field]) => !AUDIO_FIELDS.includes(field)));
     try {
-      this.storage.setItem(KEY, JSON.stringify(next));
+      this.storage.setItem(KEY, JSON.stringify(own));
     } catch {
       /* storage full or blocked: the setting still holds for this visit */
     }

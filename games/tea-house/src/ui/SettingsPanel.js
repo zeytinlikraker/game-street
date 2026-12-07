@@ -3,14 +3,16 @@ import { element } from './dom.js';
 import Overlay from './Overlay.js';
 import { SCENERY_OPTIONS } from '../systems/daytime.js';
 
-const SLIDERS = ['master', 'music', 'ambience', 'effects', 'dim'];
-const TOGGLES = ['muted', 'autoInvite'];
+const SLIDERS = ['music', 'rain', 'sfx', 'dim'];
+const SWITCH = { music: 'musicOn', rain: 'sfxOn', sfx: 'sfxOn' };
+const TOGGLES = ['autoInvite'];
 
 export default class SettingsPanel extends Overlay {
   constructor(settings) {
     super(t('settings.title'));
     this.settings = settings;
     this.inputs = {};
+    this.switches = {};
 
     const row = (key, input) => {
       this.inputs[key] = input;
@@ -22,7 +24,14 @@ export default class SettingsPanel extends Overlay {
     const sliders = SLIDERS.map((key) => {
       const input = element('input', { type: 'range', min: 0, max: 100, step: 5 });
       input.addEventListener('input', () => settings.set(key, input.value / 100));
-      return row(key, input);
+      const label = row(key, input);
+      if (SWITCH[key]) {
+        const on = element('input', { type: 'checkbox' });
+        on.addEventListener('change', () => settings.set(SWITCH[key], on.checked));
+        this.switches[key] = on;
+        label.insertBefore(on, input);
+      }
+      return label;
     });
     const toggles = TOGGLES.map((key) => {
       const input = element('input', { type: 'checkbox' });
@@ -42,6 +51,9 @@ export default class SettingsPanel extends Overlay {
   render() {
     SLIDERS.forEach((key) => {
       this.inputs[key].value = Math.round(this.settings.get(key) * 100);
+    });
+    Object.entries(this.switches).forEach(([key, input]) => {
+      input.checked = this.settings.get(SWITCH[key]);
     });
     this.inputs.scenery.value = this.settings.get('scenery');
     TOGGLES.forEach((key) => {

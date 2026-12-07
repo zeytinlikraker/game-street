@@ -244,8 +244,20 @@ body {
 
 .setting-head {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
   color: #9bbcc4;
+}
+
+.setting-head span:last-child {
+  margin-left: auto;
+}
+
+.setting-head input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #5bc0be;
+  cursor: pointer;
 }
 
 .setting input[type="range"] {

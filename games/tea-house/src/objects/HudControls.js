@@ -1,5 +1,6 @@
 import { PALETTE as C, toNumber } from '../art/palette.js';
 import { PX, WIDTH, HEIGHT } from '../art/pixel.js';
+import { goHome } from '../../../../shared/back.js';
 
 export default class HudControls {
   constructor(scene, settings, { notebook, shop, settingsPanel }) {
@@ -14,15 +15,21 @@ export default class HudControls {
       return icon;
     };
 
-    const toggleMute = () => settings.set('muted', !settings.get('muted'));
+    const isMuted = () => !settings.get('musicOn') && !settings.get('sfxOn');
+    const toggleMute = () => {
+      const on = isMuted();
+      settings.set('musicOn', on);
+      settings.set('sfxOn', on);
+    };
     const sound = button(148, 'sound_on', toggleMute);
+    button(128, 'home', goHome);
     button(168, 'gear', () => settingsPanel.toggle());
     button(40, 'book', () => notebook.toggle());
     button(56, 'shop', () => shop.toggle());
 
     const shade = scene.add.rectangle(0, 0, WIDTH, HEIGHT, 0x000000).setOrigin(0).setDepth(100);
     const apply = () => {
-      sound.setTexture(settings.get('muted') ? 'sound_off' : 'sound_on');
+      sound.setTexture(isMuted() ? 'sound_off' : 'sound_on');
       shade.setAlpha(settings.get('dim') * 0.65);
     };
     settings.onChange(apply);

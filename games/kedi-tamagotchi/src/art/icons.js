@@ -33,6 +33,14 @@ const MAPS = {
     colors: { R: 0xe63946, W: 0xf0f0f0 },
     rows: ['.....RR.', '....RRRR', '...RRRR.', '..WRRR..', '.WWWR...', 'WWWW....', '.WW.....', '........'],
   },
+  ic_home: {
+    colors: { H: 0xf4a261, D: 0x8b3a10 },
+    rows: ['...HH...', '..HHHH..', '.HHHHHH.', 'HHHHHHHH', '.HHDDHH.', '.HHDDHH.', '.HHDDHH.', '........'],
+  },
+  ic_gear: {
+    colors: { G: 0xf4a261 },
+    rows: ['...GG...', '.G.GG.G.', '..GGGG..', 'GGG..GGG', 'GGG..GGG', '..GGGG..', '.G.GG.G.', '...GG...'],
+  },
   ic_note: {
     colors: { N: 0xf4a261 },
     rows: ['..NNNNN.', '..N...N.', '..N...N.', '..N...N.', 'NNN.NNN.', 'NNN.NNN.', '........', '........'],

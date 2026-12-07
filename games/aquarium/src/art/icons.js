@@ -54,4 +54,17 @@ export function buildIconTextures(scene) {
       '............',
       '............',
     ], { w: '#9fd0da' }));
+  makeTexture(scene, 'icon_home', 12, 10, (p) =>
+    drawMap(p, [
+      '.....ww.....',
+      '....wwww....',
+      '...wwwwww...',
+      '..wwwwwwww..',
+      '.wwwwwwwwww.',
+      '..ww.ww.ww..',
+      '..ww.ww.ww..',
+      '..ww.ww.ww..',
+      '..wwwwwwww..',
+      '............',
+    ], { w: '#9fd0da' }));
 }

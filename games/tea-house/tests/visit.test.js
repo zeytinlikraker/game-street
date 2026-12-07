@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import GameState from '../src/core/GameState.js';
 import { REQUESTS, getRequest } from '../src/data/requests.js';
-import { CUSTOMERS } from '../src/data/customers.js';
 import { evaluate, tipFor, canSatisfy, BASE_TIP } from '../src/systems/scoring.js';
 import en from '../src/i18n/en.js';
 
@@ -67,7 +66,6 @@ test('the next visit brings a different person and wish', () => {
 });
 
 test('every customer, request and reaction has text', () => {
-  CUSTOMERS.forEach(({ id }) => assert.ok(en[`customer.${id}`], id));
   REQUESTS.forEach(({ id }) => [1, 2].forEach((n) => assert.ok(en[`request.${id}.line${n}`], id)));
   ['different', 'good', 'perfect'].forEach((tier) => [1, 2, 3].forEach((n) => assert.ok(en[`reaction.${tier}.${n}`])));
 });

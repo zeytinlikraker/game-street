@@ -9,6 +9,7 @@ import FishTank from '../objects/FishTank.js';
 import Cabinet from '../objects/Cabinet.js';
 import Grime from '../objects/Grime.js';
 import CornerButton from '../objects/CornerButton.js';
+import { goHome } from '../../../../shared/back.js';
 import Motes from '../objects/Motes.js';
 import Droplets from '../objects/Droplets.js';
 import Surprises from '../objects/Surprises.js';
@@ -66,6 +67,7 @@ export default class AquariumScene extends Phaser.Scene {
       });
     }
 
+    new CornerButton(this, 'icon_home', 146, 2, goHome);
     new CornerButton(this, 'icon_settings', 162, 2, () => openSettingsPanel({ overlay: this.overlay, settings: this.settings }));
 
     const audio = this.registry.get('audio');

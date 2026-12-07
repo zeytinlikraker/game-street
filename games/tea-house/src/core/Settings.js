@@ -1,13 +1,10 @@
 import { SCENERY_OPTIONS } from '../systems/daytime.js';
+import { AUDIO_DEFAULTS, AUDIO_FIELDS, loadAudio, saveAudio } from '../../../../shared/audioSettings.js';
 
 export const SETTINGS_KEY = 'cay_evi_settings';
 
 export const DEFAULTS = {
-  master: 0.7,
-  ambience: 0.55,
-  effects: 0.65,
-  music: 0.5,
-  muted: false,
+  ...AUDIO_DEFAULTS,
   dim: 0,
   autoInvite: true,
   language: 'en',
@@ -35,6 +32,12 @@ function sanitize(saved) {
   return result;
 }
 
+function oldAudio(saved) {
+  if (!saved || typeof saved !== 'object') return null;
+  const on = saved.muted !== true;
+  return { music: saved.music, sfx: saved.effects, rain: saved.ambience, musicOn: on, sfxOn: on };
+}
+
 export default class Settings {
   constructor(storage = defaultStorage()) {
     this.storage = storage;
@@ -45,7 +48,8 @@ export default class Settings {
     } catch {
       saved = null;
     }
-    this.values = sanitize(saved);
+    this.audio = loadAudio(storage, oldAudio(saved));
+    this.values = sanitize({ ...saved, ...this.audio });
   }
 
   get(key) {
@@ -54,8 +58,10 @@ export default class Settings {
 
   set(key, value) {
     this.values = sanitize({ ...this.values, [key]: value });
+    if (AUDIO_FIELDS.includes(key)) this.audio = saveAudio(this.storage, this.values);
+    const own = Object.fromEntries(Object.entries(this.values).filter(([field]) => !AUDIO_FIELDS.includes(field)));
     try {
-      this.storage?.setItem(SETTINGS_KEY, JSON.stringify(this.values));
+      this.storage?.setItem(SETTINGS_KEY, JSON.stringify(own));
     } catch {
       this.storage = null;
     }

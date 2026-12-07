@@ -2,6 +2,7 @@ import Lofi from './lofi.js';
 import * as voice from './voices.js';
 
 const SFX_LEVEL = 2.5;
+const MUSIC_LEVEL = 0.3;
 
 export default class AudioEngine {
   constructor(settings) {
@@ -13,8 +14,8 @@ export default class AudioEngine {
     for (const type of ['pointerdown', 'keydown']) document.addEventListener(type, this.unlockOnGesture, { capture: true });
     settings.on(({ key }) => {
       if (!this.ctx) return;
-      if (key === 'volume') this.applyVolume();
-      if (key === 'music') this.syncMusic();
+      if (key === 'sfx' || key === 'sfxOn') this.applyVolume();
+      if (key === 'music' || key === 'musicOn') this.syncMusic();
     });
   }
 
@@ -36,7 +37,6 @@ export default class AudioEngine {
     const limiter = ctx.createDynamicsCompressor();
     this.master.connect(limiter).connect(ctx.destination);
     this.sfx = ctx.createGain();
-    this.sfx.gain.value = SFX_LEVEL;
     this.sfx.connect(this.master);
     this.musicGain = ctx.createGain();
     this.musicGain.connect(this.master);
@@ -47,19 +47,19 @@ export default class AudioEngine {
   }
 
   applyVolume() {
-    const volume = this.settings.get('volume');
-    this.master.gain.setTargetAtTime(volume * volume, this.ctx.currentTime, 0.05);
+    const volume = this.settings.get('sfxOn') ? this.settings.get('sfx') : 0;
+    this.sfx.gain.setTargetAtTime(volume * volume * SFX_LEVEL, this.ctx.currentTime, 0.05);
   }
 
   syncMusic() {
-    const level = this.settings.get('music');
-    this.musicGain.gain.setTargetAtTime(level * level, this.ctx.currentTime, 0.05);
+    const level = this.settings.get('musicOn') ? this.settings.get('music') : 0;
+    this.musicGain.gain.setTargetAtTime(level * level * MUSIC_LEVEL, this.ctx.currentTime, 0.05);
     if (level > 0) this.lofi.start();
     else this.lofi.stop();
   }
 
   play(name, gap, ...args) {
-    if (!this.ctx || this.settings.get('volume') === 0) return;
+    if (!this.ctx || !this.settings.get('sfxOn') || this.settings.get('sfx') === 0) return;
     const now = performance.now();
     if (now - (this.last[name] ?? -Infinity) < gap) return;
     this.last[name] = now;

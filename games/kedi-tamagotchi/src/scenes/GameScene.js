@@ -1,3 +1,4 @@
+import { goHome } from '../../../../shared/back.js';
 import CatSprite from '../sprites/CatSprite.js';
 import StatsUI   from '../ui/StatsUI.js';
 import { soundManager } from '../audio/SoundManager.js';
@@ -5,6 +6,8 @@ import { generateCatSheet } from './BootScene.js';
 import { t } from '../i18n/index.js';
 import { ROOM, CAT_START, BOWL, LITTER, WINDOW_VIEW, CAT_BOUNDS } from '../art/layout.js';
 import { FONT } from '../ui/theme.js';
+import Overlay from '../ui/Overlay.js';
+import SettingsPanel from '../ui/SettingsPanel.js';
 
 const SAVE_KEY = 'kedi_tamagotchi_save';
 
@@ -111,14 +114,15 @@ export default class GameScene extends Phaser.Scene {
     this._ui = new StatsUI(this, {
       name: this._catName,
       onName: () => this._showIdCard(),
+      onHome: goHome,
       onWardrobe: act(() => this._openWardrobe()),
       onMusic: () => {
         this._ensureSound();
         this._ui.setMusicMuted(soundManager.toggleBGM());
       },
-      onSfx: () => {
+      onSettings: () => {
         this._ensureSound();
-        this._ui.setSfxMuted(soundManager.toggleSFX());
+        this._settingsPanel.open();
       },
       onReset: () => this._resetGame(),
       actions: {
@@ -135,7 +139,8 @@ export default class GameScene extends Phaser.Scene {
     this._ui.updateSleepButtons(false);
     this._ui.setStage(this._currentAgeStage);
     this._ui.setMusicMuted(soundManager.bgmMuted);
-    this._ui.setSfxMuted(soundManager.sfxMuted);
+    this._settingsPanel = new SettingsPanel(soundManager.settings, new Overlay(document.getElementById('game-wrapper')));
+    soundManager.settings.onChange(() => this._ui.setMusicMuted(soundManager.bgmMuted));
     this._ui.setSick(this._isSick);
 
     this.add.image(BOWL.x, BOWL.y, 'food').setScale(2).setAlpha(0.85).setDepth(BOWL.y);

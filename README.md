@@ -18,7 +18,8 @@ npm test                        # node --test, pure logic only
 - Walk with drag, arrow keys or A/D. Tap a shop (or ENTER) to open the game in the same tab.
 - Real-clock day/night, hashed-per-hour rain, street lamps, passersby (umbrellas when it rains, a crossing cat).
 - Generative lofi music, rain ambience and SFX. TR/EN switch (passed to games as `?lang=`).
-- Settings are stored in localStorage (`game_street_settings`).
+- Settings are stored in localStorage (`game_street_settings`). Audio (music, effects, rain, on/off) is one shared record, `game_street_audio`, used by the street and all games (`shared/audioSettings.js`).
+- All three games speak English and Turkish (`?lang=tr|en`, then the browser language) and share the same generative lofi music.
 
 ## Structure
 
@@ -28,11 +29,11 @@ npm test                        # node --test, pure logic only
 - `src/audio/` synth, voices, lofi engine, ambience, sfx
 - `src/data/games.js` the game list; `src/i18n/` texts
 - `games/<id>/` bundled copies of the games (each runs standalone from its own `index.html`)
-- `shared/back.js` the small corner button every game uses to return to the street
+- `shared/back.js` exports `goHome()`; each game's HUD has a home button that calls it
 
 ## Add a game
 
-0. Copy the game into `games/<id>/` (own `index.html`, `src/`, `style.css`) and add `<script type="module" src="../../shared/back.js"></script>` before `</body>`.
+0. Copy the game into `games/<id>/` (own `index.html`, `src/`, `style.css`) and add a HUD home button that calls `goHome()` from `shared/back.js`.
 1. Add an entry to `src/data/games.js` (`url: 'games/<id>/'`, relative).
 2. Add a facade in `src/art/facades/` and register it in `facades/index.js` (replace the "coming soon" lot or enlarge `WORLD_WIDTH`).
 3. Add texts to `src/i18n/en.js` and `tr.js`; run `npm test`.

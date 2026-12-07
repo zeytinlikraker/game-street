@@ -59,21 +59,21 @@ export default class SoundManager {
   _applyVolumes() {
     if (!this._ctx) return;
     const set = (node, value) => node.gain.setTargetAtTime(value, this._ctx.currentTime, 0.08);
-    set(this._bgmGain, this.settings.get('musicMuted') ? 0 : curve(this.settings.get('music')));
-    set(this._sfxGain, this.settings.get('sfxMuted') ? 0 : curve(this.settings.get('effects')));
+    set(this._bgmGain, this.settings.get('musicOn') ? curve(this.settings.get('music')) : 0);
+    set(this._sfxGain, this.settings.get('sfxOn') ? curve(this.settings.get('sfx')) : 0);
   }
 
-  get bgmMuted() { return this.settings.get('musicMuted'); }
-  get sfxMuted() { return this.settings.get('sfxMuted'); }
+  get bgmMuted() { return !this.settings.get('musicOn'); }
+  get sfxMuted() { return !this.settings.get('sfxOn'); }
 
   toggleBGM() {
-    this.settings.set('musicMuted', !this.settings.get('musicMuted'));
-    return this.settings.get('musicMuted');
+    this.settings.set('musicOn', !this.settings.get('musicOn'));
+    return this.bgmMuted;
   }
 
   toggleSFX() {
-    this.settings.set('sfxMuted', !this.settings.get('sfxMuted'));
-    return this.settings.get('sfxMuted');
+    this.settings.set('sfxOn', !this.settings.get('sfxOn'));
+    return this.sfxMuted;
   }
 
   // ── MÜZİK: tüm oyunlarda aynı lofi, mini oyunlarda da kesilmez ──

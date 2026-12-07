@@ -30,3 +30,80 @@ body {
   user-select: none;
   touch-action: manipulation;
 }
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 8, 16, 0.6);
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+.panel {
+  width: min(300px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: #1d1a3a;
+  border: 3px solid #5a4570;
+  box-shadow: 0 0 0 3px #14122a;
+  color: #e8dcc2;
+  font-size: 13px;
+}
+
+.panel h2 {
+  font-size: 15px;
+  text-align: center;
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.setting select {
+  background: #14122a;
+  color: #e8dcc2;
+  border: 2px solid #5a4570;
+  padding: 4px;
+  font: inherit;
+}
+
+.setting-range input[type='range'] {
+  width: 48%;
+  accent-color: #e0c36a;
+}
+
+.setting-range input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: #e0c36a;
+  cursor: pointer;
+}
+
+.setting-range span {
+  flex: 1;
+}
+
+.panel button {
+  padding: 8px;
+  font: inherit;
+  color: inherit;
+  background: #3d3260;
+  border: 2px solid #5a4570;
+  cursor: pointer;
+}
+
+.panel button:hover {
+  background: #4f4178;
+}

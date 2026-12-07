@@ -234,4 +234,8 @@ export default {
   'wardrobe.clear': '[ REMOVE ]',
   'wardrobe.close': '[ CLOSE ]',
   'word.right': 'RIGHT!',
+  'settings.title': 'Settings',
+  'settings.music': 'Music',
+  'settings.sfx': 'Effects',
+  'settings.close': 'Close',
 };

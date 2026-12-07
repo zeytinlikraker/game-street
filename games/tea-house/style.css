@@ -82,8 +82,17 @@ body {
   font: inherit;
 }
 
-.setting-range input {
-  width: 55%;
+.setting-range input[type='range'] {
+  width: 45%;
+}
+
+.setting-range input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+}
+
+.setting-range span {
+  flex: 1;
 }
 
 .setting-checkbox input {

@@ -15,7 +15,7 @@ const STAT_CELLS = {
 };
 
 export default class StatsUI {
-  constructor(scene, { name, onName, onWardrobe, onMusic, onSfx, onReset, actions }) {
+  constructor(scene, { name, onName, onHome, onWardrobe, onMusic, onSettings, onReset, actions }) {
     this.scene = scene;
     this._bars = {};
     this._labels = {};
@@ -25,7 +25,7 @@ export default class StatsUI {
     this._onReset = onReset;
 
     this._buildPanels();
-    this._buildHeader({ name, onName, onWardrobe, onMusic, onSfx });
+    this._buildHeader({ name, onName, onHome, onWardrobe, onMusic, onSettings });
     this._buildStats();
     this._buildActions(actions);
     this._buildMessage();
@@ -46,7 +46,7 @@ export default class StatsUI {
     scene.add.rectangle(0, 31, WIDTH, 1, COLORS.panelLight).setOrigin(0).setDepth(this._depth(1));
   }
 
-  _buildHeader({ name, onName, onWardrobe, onMusic, onSfx }) {
+  _buildHeader({ name, onName, onHome, onWardrobe, onMusic, onSettings }) {
     const { scene } = this;
     this._nameText = scene.add.text(8, 15, name, {
       fontFamily: FONT, fontSize: '14px', fontStyle: 'bold', color: COLORS.accentText,
@@ -62,9 +62,10 @@ export default class StatsUI {
     const icon = (x, key, onClick) => new Button(scene, {
       x, y: 15, w: 28, h: 24, icon: key, depth: this._depth(2), onClick,
     });
+    this._buttons.home = icon(220, 'ic_home', onHome);
     this._buttons.wardrobe = icon(250, 'ic_wardrobe', onWardrobe);
     this._buttons.music = icon(280, 'ic_note', onMusic);
-    this._buttons.sfx = icon(310, 'ic_sound', onSfx);
+    this._buttons.settings = icon(310, 'ic_gear', onSettings);
     this._buttons.reset = icon(340, 'ic_reset', () => this._showConfirm());
   }
 
@@ -158,10 +159,6 @@ export default class StatsUI {
 
   setMusicMuted(muted) {
     this._buttons.music.setIcon(muted ? 'ic_note_off' : 'ic_note');
-  }
-
-  setSfxMuted(muted) {
-    this._buttons.sfx.setIcon(muted ? 'ic_sound_off' : 'ic_sound');
   }
 
   setSick(sick) {

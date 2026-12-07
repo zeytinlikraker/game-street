@@ -1,13 +1,8 @@
+import { AUDIO_FIELDS, loadAudio, saveAudio } from '../../../../shared/audioSettings.js';
+
 export const SETTINGS_KEY = 'kedi_settings';
 export const LEGACY_MUSIC_KEY = 'kedi_bgm_muted';
 export const LEGACY_SFX_KEY = 'kedi_sfx_muted';
-
-export const DEFAULTS = {
-  music: 0.5,
-  effects: 0.65,
-  musicMuted: false,
-  sfxMuted: false,
-};
 
 export const defaultStorage = () => {
   try {
@@ -17,39 +12,30 @@ export const defaultStorage = () => {
   }
 };
 
-function sanitize(saved) {
-  const result = { ...DEFAULTS };
-  for (const [key, fallback] of Object.entries(DEFAULTS)) {
-    const value = saved?.[key];
-    if (typeof value !== typeof fallback) continue;
-    result[key] = typeof value === 'number' ? Math.min(1, Math.max(0, value)) : value;
+function oldAudio(storage) {
+  let saved = null;
+  try {
+    saved = JSON.parse(storage?.getItem(SETTINGS_KEY));
+  } catch {
+    saved = null;
   }
-  return result;
+  const flag = (key) => {
+    try {
+      return storage?.getItem(key) === 'true';
+    } catch {
+      return false;
+    }
+  };
+  const musicMuted = typeof saved?.musicMuted === 'boolean' ? saved.musicMuted : flag(LEGACY_MUSIC_KEY);
+  const sfxMuted = typeof saved?.sfxMuted === 'boolean' ? saved.sfxMuted : flag(LEGACY_SFX_KEY);
+  return { music: saved?.music, sfx: saved?.effects, musicOn: !musicMuted, sfxOn: !sfxMuted };
 }
 
 export default class Settings {
   constructor(storage = defaultStorage()) {
     this.storage = storage;
     this.listeners = [];
-    let saved = null;
-    try {
-      saved = JSON.parse(storage?.getItem(SETTINGS_KEY));
-    } catch {
-      saved = null;
-    }
-    if (!saved) saved = this._legacy();
-    this.values = sanitize(saved);
-  }
-
-  _legacy() {
-    try {
-      return {
-        musicMuted: this.storage?.getItem(LEGACY_MUSIC_KEY) === 'true',
-        sfxMuted: this.storage?.getItem(LEGACY_SFX_KEY) === 'true',
-      };
-    } catch {
-      return null;
-    }
+    this.values = loadAudio(storage, oldAudio(storage));
   }
 
   get(key) {
@@ -57,11 +43,11 @@ export default class Settings {
   }
 
   set(key, value) {
-    this.values = sanitize({ ...this.values, [key]: value });
+    if (!AUDIO_FIELDS.includes(key)) return;
+    this.values = saveAudio(this.storage, { ...this.values, [key]: value });
     try {
-      this.storage?.setItem(SETTINGS_KEY, JSON.stringify(this.values));
-      this.storage?.setItem(LEGACY_MUSIC_KEY, String(this.values.musicMuted));
-      this.storage?.setItem(LEGACY_SFX_KEY, String(this.values.sfxMuted));
+      this.storage?.setItem(LEGACY_MUSIC_KEY, String(!this.values.musicOn));
+      this.storage?.setItem(LEGACY_SFX_KEY, String(!this.values.sfxOn));
     } catch {
       this.storage = null;
     }

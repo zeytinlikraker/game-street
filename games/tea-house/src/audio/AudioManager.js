@@ -3,6 +3,7 @@ import { createRain } from './ambience.js';
 import { createLofi } from './lofi.js';
 
 const curve = (value) => value * value * 1.6;
+const MASTER = 0.78;
 
 export default class AudioManager {
   constructor(settings) {
@@ -46,10 +47,12 @@ export default class AudioManager {
   applyVolumes() {
     if (!this.ctx) return;
     const set = (node, value) => node.gain.setTargetAtTime(value, this.ctx.currentTime, 0.08);
-    set(this.master, this.settings.get('muted') ? 0 : curve(this.settings.get('master')));
-    set(this.ambience, curve(this.settings.get('ambience')));
-    set(this.effects, curve(this.settings.get('effects')));
-    set(this.music, curve(this.settings.get('music')));
+    const music = this.settings.get('musicOn');
+    const effects = this.settings.get('sfxOn');
+    set(this.master, MASTER);
+    set(this.ambience, effects ? curve(this.settings.get('rain')) : 0);
+    set(this.effects, effects ? curve(this.settings.get('sfx')) : 0);
+    set(this.music, music ? curve(this.settings.get('music')) : 0);
   }
 
   toggleMusic() {

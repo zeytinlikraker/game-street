@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import Settings, { sanitize, KEY } from '../src/core/Settings.js';
+import { AUDIO_KEY } from '../shared/audioSettings.js';
 
 const memory = (initial) => {
   const map = new Map(initial ? [[KEY, initial]] : []);
@@ -39,7 +40,8 @@ test('set saves, notifies and ignores no-op changes', () => {
   s.set('music', 0.3);
   s.set('music', 0.3);
   assert.deepEqual(seen, [['music', 0.3]]);
-  assert.equal(JSON.parse(store.map.get(KEY)).music, 0.3);
+  assert.equal(JSON.parse(store.map.get(AUDIO_KEY)).music, 0.3);
+  assert.equal('music' in JSON.parse(store.map.get(KEY) ?? '{}'), false);
 });
 
 test('settings load from storage and survive corrupt data', () => {
@@ -55,4 +57,14 @@ test('music and effects switch independently, old muted flag migrates', () => {
   assert.equal(split.musicOn, false);
   assert.equal(split.sfxOn, true);
   assert.equal(sanitize({ muted: false }).musicOn, true);
+});
+
+test('audio settings are shared: another settings instance sees them, old own values migrate', () => {
+  const store = memory();
+  new Settings(store, 'en').set('sfxOn', false);
+  assert.equal(new Settings(store, 'en').get('sfxOn'), false);
+  const old = memory(JSON.stringify({ music: 0.2, rain: 0.1 }));
+  const migrated = new Settings(old, 'en');
+  assert.equal(migrated.get('music'), 0.2);
+  assert.equal(migrated.get('rain'), 0.1);
 });

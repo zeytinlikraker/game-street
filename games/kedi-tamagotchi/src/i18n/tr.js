@@ -234,4 +234,8 @@ export default {
   'wardrobe.clear': '[ ÇIKAR ]',
   'wardrobe.close': '[ KAPAT ]',
   'word.right': 'DOĞRU!',
+  'settings.title': 'Ayarlar',
+  'settings.music': 'Müzik',
+  'settings.sfx': 'Efektler',
+  'settings.close': 'Kapat',
 };
