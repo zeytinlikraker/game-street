@@ -54,12 +54,13 @@ export default class AudioEngine {
     if (!this.ctx) return;
     const { settings, ctx } = this;
     const set = (node, value) => node.gain.setTargetAtTime(value, ctx.currentTime, 0.08);
-    const muted = settings.get('muted');
-    set(this.master, muted ? 0 : 1);
-    set(this.musicGain, volumeCurve(settings.get('music')));
-    set(this.rainGain, volumeCurve(settings.get('rain')) * RAIN_LEVEL);
-    set(this.sfxGain, volumeCurve(settings.get('sfx')) * SFX_LEVEL);
-    if (!muted && settings.get('music') > 0) this.lofi.start();
+    const musicOn = settings.get('musicOn');
+    const sfxOn = settings.get('sfxOn');
+    set(this.master, 1);
+    set(this.musicGain, musicOn ? volumeCurve(settings.get('music')) : 0);
+    set(this.rainGain, sfxOn ? volumeCurve(settings.get('rain')) * RAIN_LEVEL : 0);
+    set(this.sfxGain, sfxOn ? volumeCurve(settings.get('sfx')) * SFX_LEVEL : 0);
+    if (musicOn && settings.get('music') > 0) this.lofi.start();
     else this.lofi.stop();
   }
 

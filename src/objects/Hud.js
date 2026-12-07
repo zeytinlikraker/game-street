@@ -16,7 +16,7 @@ const BUTTON_H = 22;
 const hex = (color) => Phaser.Display.Color.HexStringToColor(color).color;
 
 export default class Hud {
-  constructor(scene, { shops, onMusic, onSettings, onLang, onDot, onEnter, onClick }) {
+  constructor(scene, { shops, onMusic, onSfx, onSettings, onLang, onDot, onEnter, onClick }) {
     this.shops = shops;
     this.index = 0;
     const fixed = (obj) => obj.setScrollFactor(0).setDepth(DEPTH);
@@ -33,6 +33,8 @@ export default class Hud {
 
     this.note = fixed(scene.add.image(18, TOP / 2, 'icon-note')).setInteractive({ useHandCursor: true });
     tap(this.note, onMusic);
+    this.sfx = fixed(scene.add.image(40, TOP / 2, 'icon-sfx')).setInteractive({ useHandCursor: true });
+    tap(this.sfx, onSfx);
 
     this.clock = label(WIDTH / 2, TOP / 2, '', 12, TEXT).setOrigin(0.5);
 
@@ -87,6 +89,10 @@ export default class Hud {
 
   setMusicOn(on) {
     this.note.setTexture(on ? 'icon-note' : 'icon-note-off');
+  }
+
+  setSfxOn(on) {
+    this.sfx.setTexture(on ? 'icon-sfx' : 'icon-sfx-off');
   }
 
   setFocus(index) {

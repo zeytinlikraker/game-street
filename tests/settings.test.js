@@ -8,12 +8,13 @@ const memory = (initial) => {
 };
 
 test('sanitize fills defaults and rejects bad values', () => {
-  const s = sanitize({ lang: 'fr', music: 5, rain: 'x', time: 'noon', muted: 'yes', lastGame: 3 });
+  const s = sanitize({ lang: 'fr', music: 5, rain: 'x', time: 'noon', muted: true, lastGame: 3 });
+  assert.equal(s.musicOn, false);
+  assert.equal(s.sfxOn, false);
   assert.equal(s.lang, null);
   assert.equal(s.music, 1);
   assert.equal(s.rain, 0.5);
   assert.equal(s.time, 'auto');
-  assert.equal(s.muted, false);
   assert.equal(s.lastGame, null);
 });
 
@@ -44,4 +45,14 @@ test('set saves, notifies and ignores no-op changes', () => {
 test('settings load from storage and survive corrupt data', () => {
   assert.equal(new Settings(memory(JSON.stringify({ time: 'night' })), 'en').get('time'), 'night');
   assert.equal(new Settings(memory('{broken'), 'en').get('time'), 'auto');
+});
+
+test('music and effects switch independently, old muted flag migrates', () => {
+  const fresh = sanitize({});
+  assert.equal(fresh.musicOn, true);
+  assert.equal(fresh.sfxOn, true);
+  const split = sanitize({ musicOn: false, sfxOn: true });
+  assert.equal(split.musicOn, false);
+  assert.equal(split.sfxOn, true);
+  assert.equal(sanitize({ muted: false }).musicOn, true);
 });

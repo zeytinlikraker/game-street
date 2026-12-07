@@ -115,3 +115,10 @@ Referans oyunlar: Tea House, Aquarium, Kedi Tamagotchi (zeytinlikraker.github.io
 - Phaser npm'den (`phaser@3.60.0`, `dist/phaser.min.js`) alınır, `python3 -m http.server` ile klasör sunulur, Playwright + `/usr/bin/google-chrome` ile sayfa açılır. CDN adresi `page.route('**/cdn.jsdelivr.net/**')` ile yerel dosyaya yönlendirilir, oyun adresleri `page.route('**/zeytinlikraker.github.io/**')` ile yakalanır (HTTP 204 dönerse sayfa yerinde kalır, "gidiş etkisiz" senaryosunu taklit eder).
 - Canvas 360x480; sayfa koordinatı = canvas kutusu + oyun koordinatı * (kutu genişliği / 360). HUD: dükkân noktaları y 437, ENTER düğmesi (340, 453), dişli (342, 14), EN (268, 14), TR (306, 14), müzik (18, 14).
 - Not: dükkân cephelerine tıklamak oyuna gider; yürüme testi için yolun (y ~395) üstüne tıklanır.
+
+## Adım 8 (tamam)
+- Görsel yağmur (objects/Rain.js, systems/rain.js), gloom() ile kasvetli gökyüzü/zemin + ıslak yol parlamaları.
+- Sokak lambaları (systems/lamps.js LAMP_XS, objects/Lamps.js): gece/yağmurda ışık+yol havuzu.
+- Yoldan geçenler (systems/passersby.js, objects/Passersby.js, art/people.js): MAX 2, %22 kedi, yağmurda şemsiye.
+- Test: tests/weather-visuals.test.js (66 test geçti). Tarayıcıda gündüz/gece/yağmur ekran görüntüleri hatasız.
+- Açık: repo adı, oyunların ?lang= desteği.

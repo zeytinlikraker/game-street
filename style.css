@@ -78,9 +78,20 @@ body {
   font: inherit;
 }
 
-.setting-range input {
-  width: 55%;
+.setting-range input[type='range'] {
+  width: 48%;
   accent-color: #e0c36a;
+}
+
+.setting-range input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: #e0c36a;
+  cursor: pointer;
+}
+
+.setting-range span {
+  flex: 1;
 }
 
 .panel button {

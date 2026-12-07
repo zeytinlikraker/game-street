@@ -14,7 +14,8 @@ export function sanitize(raw) {
     music: volume(r.music, DEFAULTS.music),
     rain: volume(r.rain, DEFAULTS.rain),
     sfx: volume(r.sfx, DEFAULTS.sfx),
-    muted: r.muted === true,
+    musicOn: r.musicOn === undefined ? r.muted !== true : r.musicOn !== false,
+    sfxOn: r.sfxOn === undefined ? r.muted !== true : r.sfxOn !== false,
     time: TIMES.includes(r.time) ? r.time : 'auto',
     lastGame: typeof r.lastGame === 'string' ? r.lastGame : null,
   };

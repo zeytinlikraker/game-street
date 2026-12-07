@@ -56,3 +56,7 @@ export function formatClock(hour) {
   const pad = (n) => String(n).padStart(2, '0');
   return `${pad(Math.floor(total / 60))}:${pad(total % 60)}`;
 }
+
+export function gloom(color, raining) {
+  return raining ? mixColor(color, '#596074', 0.35) : color;
+}

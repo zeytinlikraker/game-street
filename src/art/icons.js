@@ -10,7 +10,20 @@ function note({ rect }, color) {
   rect(2, 5, 4, 3, color);
 }
 
+function speaker({ rect }, color) {
+  rect(0, 3, 2, 2, color);
+  rect(2, 2, 1, 4, color);
+  rect(3, 1, 1, 6, color);
+  rect(5, 3, 1, 2, color);
+  rect(6, 2, 1, 4, color);
+}
+
 export function makeIconTextures(scene) {
+  canvasTexture(scene, 'icon-sfx', 8, 8, (painter) => speaker(painter, LIGHT));
+  canvasTexture(scene, 'icon-sfx-off', 8, 8, (painter) => {
+    speaker(painter, DIM);
+    [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6], [7, 7]].forEach(([x, y]) => painter.rect(x, y, 1, 1, '#e45b5b'));
+  });
   canvasTexture(scene, 'icon-note', 8, 8, (painter) => note(painter, LIGHT));
   canvasTexture(scene, 'icon-note-off', 8, 8, (painter) => {
     note(painter, DIM);

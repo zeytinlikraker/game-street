@@ -1,6 +1,6 @@
 import { WIDTH, HEIGHT, PX, ART_WIDTH, ART_HEIGHT, canvasTexture } from '../art/pixel.js';
 import { PALETTE } from '../art/palette.js';
-import { skyAt, effectiveHour, formatClock, mixColor } from '../core/clock.js';
+import { skyAt, effectiveHour, formatClock, mixColor, gloom } from '../core/clock.js';
 import Alien from '../objects/Alien.js';
 import TeaHouseLife from '../objects/TeaHouseLife.js';
 import PetShopLife from '../objects/PetShopLife.js';
@@ -11,6 +11,10 @@ import { nearestShop } from '../systems/focus.js';
 import { WORLD_WIDTH, LEFT_PAD } from '../systems/world.js';
 import { setLang, onLangChange } from '../i18n/index.js';
 import Hud from '../objects/Hud.js';
+import Rain from '../objects/Rain.js';
+import Lamps from '../objects/Lamps.js';
+import Passersby from '../objects/Passersby.js';
+import Cars from '../objects/Cars.js';
 import { isRaining } from '../systems/weather.js';
 import { FACADES } from '../art/facades/index.js';
 
@@ -64,6 +68,10 @@ export default class StreetScene extends Phaser.Scene {
     this.petShopLife = new PetShopLife(this);
     this.catHouseLife = new CatHouseLife(this);
     this.makeShopsClickable();
+    this.lamps = new Lamps(this);
+    this.passersby = new Passersby(this, [WALK_MARGIN - LEFT_PAD - 10, WORLD_WIDTH + 10]);
+    this.cars = new Cars(this, [-LEFT_PAD, WORLD_WIDTH]);
+    this.rain = new Rain(this);
 
     this.alien = new Alien(this, ART_WIDTH / 2, ALIEN_FEET, [WALK_MARGIN - LEFT_PAD, WORLD_WIDTH - WALK_MARGIN], () => this.audio.step());
     this.following = true;
@@ -87,7 +95,8 @@ export default class StreetScene extends Phaser.Scene {
 
     this.hud = new Hud(this, {
       shops: this.shops,
-      onMusic: () => this.settings.set('muted', !this.settings.get('muted')),
+      onMusic: () => this.settings.set('musicOn', !this.settings.get('musicOn')),
+      onSfx: () => this.settings.set('sfxOn', !this.settings.get('sfxOn')),
       onSettings: () => this.settingsPanel.open(),
       onLang: (lang) => this.settings.set('lang', lang),
       onDot: (i) => this.walkToShop(i),
@@ -95,7 +104,8 @@ export default class StreetScene extends Phaser.Scene {
       onClick: () => this.audio.click(),
     });
     this.hud.setLang(this.settings.lang);
-    this.hud.setMusicOn(!this.settings.get('muted'));
+    this.hud.setMusicOn(this.settings.get('musicOn'));
+    this.hud.setSfxOn(this.settings.get('sfxOn'));
     this.focusIndex = -1;
 
     const unsubSettings = this.settings.onChange((key, value) => {
@@ -104,7 +114,8 @@ export default class StreetScene extends Phaser.Scene {
         document.documentElement.lang = this.settings.lang;
         this.hud.setLang(this.settings.lang);
       }
-      if (key === 'muted') this.hud.setMusicOn(!value);
+      if (key === 'musicOn') this.hud.setMusicOn(value);
+      if (key === 'sfxOn') this.hud.setSfxOn(value);
       if (key === 'time') this.applyTime();
     });
     const onPageShow = (event) => {
@@ -161,14 +172,17 @@ export default class StreetScene extends Phaser.Scene {
   applyTime() {
     const hour = effectiveHour(new Date(), this.settings.get('time'));
     const { sky, dark } = skyAt(hour);
-    const colors = scenePalette(dark);
+    const raining = isRaining(new Date());
+    const colors = Object.fromEntries(Object.entries(scenePalette(dark)).map(([key, value]) => [key, gloom(value, raining)]));
     this.hud.setClock(formatClock(hour));
-    this.audio.setMood({ dark, raining: isRaining(new Date()) });
+    this.audio.setMood({ dark, raining });
+    this.rain.setRaining(raining);
+    this.lamps.setLight(dark, raining);
     this.hud.setPalette(colors);
 
     this.sky.clear();
     sky.forEach((color, i) => {
-      this.sky.fillStyle(Phaser.Display.Color.HexStringToColor(color).color, 1);
+      this.sky.fillStyle(Phaser.Display.Color.HexStringToColor(gloom(color, raining)).color, 1);
       this.sky.fillRect(0, i * 20 * PX, WIDTH, 20 * PX);
     });
 
@@ -188,6 +202,10 @@ export default class StreetScene extends Phaser.Scene {
       for (let x = 6; x < groundWidth; x += 14) rect(x, SIDEWALK_TOP + 1, 1, 7, colors.sideDark);
       rect(0, ROAD_TOP, groundWidth, ROAD_BOTTOM - ROAD_TOP, colors.road);
       for (let x = 4; x < groundWidth; x += 22) rect(x, 197, 11, 1, colors.lane);
+      if (raining) {
+        for (let x = 0; x < groundWidth; x += 26) rect(x + (x % 7), 183 + (x % 5) * 4, 10, 1, '#cfd8f0', 0.14);
+        for (let x = 5; x < groundWidth; x += 31) rect(x, 172 + (x % 3) * 2, 8, 1, '#cfd8f0', 0.1);
+      }
     });
     this.ground.setTexture('ground');
 
@@ -211,6 +229,9 @@ export default class StreetScene extends Phaser.Scene {
     }
     this.alien.update(delta);
     this.petShopLife.update(delta);
+    this.rain.update(delta);
+    this.passersby.update(delta);
+    this.cars.update(delta);
     const focus = nearestShop(cam.scrollX / PX + ART_WIDTH / 2, this.shops);
     if (focus !== this.focusIndex) {
       if (this.focusIndex !== -1) this.audio.focus();

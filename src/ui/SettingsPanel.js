@@ -4,6 +4,7 @@ import { TIMES } from '../core/Settings.js';
 
 const LANG_NAMES = { en: 'English', tr: 'Türkçe' };
 const SLIDERS = ['music', 'rain', 'sfx'];
+const SWITCH = { music: 'musicOn', rain: 'sfxOn', sfx: 'sfxOn' };
 
 export default class SettingsPanel {
   constructor(settings, overlay) {
@@ -29,6 +30,11 @@ export default class SettingsPanel {
         'label',
         { class: 'setting setting-range' },
         el('span', {}, t(`settings.${key}`)),
+        el('input', {
+          type: 'checkbox',
+          checked: settings.get(SWITCH[key]),
+          onchange: (e) => settings.set(SWITCH[key], e.target.checked),
+        }),
         el('input', {
           type: 'range',
           min: 0,
