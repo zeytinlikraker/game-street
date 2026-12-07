@@ -1,4 +1,7 @@
 import { soundManager } from '../audio/SoundManager.js';
+import { WIDTH, HEIGHT } from '../art/layout.js';
+import { t, getLanguage } from '../i18n/index.js';
+import { FONT } from '../ui/theme.js';
 
 /**
  * DreamMiniGame — Rüya Mini Oyunu
@@ -14,15 +17,15 @@ export default class DreamMiniGame extends Phaser.Scene {
     this._score = 0;
     this._timeLeft = 15;
     this._gameOver = false;
-    this._catY = 180;
-    this._targetY = 180;
+    this._catY = 240;
+    this._targetY = 240;
     this._collectibles = [];
     this._nightmares = [];
     this._speed = 2;
   }
 
   create() {
-    const W = 480, H = 360;
+    const W = WIDTH, H = HEIGHT;
 
     // Rüya arkaplanı (koyu mor gradient)
     this.add.rectangle(0, 0, W, H, 0x1a0a2e).setOrigin(0, 0);
@@ -62,22 +65,22 @@ export default class DreamMiniGame extends Phaser.Scene {
     }
 
     // Başlık
-    this.add.text(W / 2, 16, '~ RUYA ALEMI ~', {
-      fontFamily: '"Press Start 2P"', fontSize: '10px', fill: '#ffd166',
+    this.add.text(W / 2, 16, t('dream.title'), {
+      fontFamily: FONT, fontSize: '13px', fill: '#ffd166',
     }).setOrigin(0.5).setAlpha(0.8);
 
     this.add.text(14, 14, '[X]', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#e63946',
+      fontFamily: FONT, fontSize: '11px', fill: '#e63946',
       backgroundColor: 'rgba(0,0,0,0.5)', padding: { x: 4, y: 3 },
     }).setInteractive({ useHandCursor: true }).setDepth(200)
       .on('pointerover', function() { this.setStyle({ fill: '#ff6666' }); })
       .on('pointerout',  function() { this.setStyle({ fill: '#e63946' }); })
       .on('pointerdown', () => { this._onComplete(0); this.scene.stop('DreamMiniGame'); });
-    this._scoreTxt = this.add.text(50, 14, 'PUAN: 0', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#ffd166',
+    this._scoreTxt = this.add.text(50, 14, t('mini.score', { n: 0 }), {
+      fontFamily: FONT, fontSize: '11px', fill: '#ffd166',
     });
-    this._timeTxt = this.add.text(W - 20, 14, 'SURE: 15', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#e63946',
+    this._timeTxt = this.add.text(W - 20, 14, t('mini.time', { n: 15 }), {
+      fontFamily: FONT, fontSize: '11px', fill: '#e63946',
     }).setOrigin(1, 0);
 
     // Kedi (parlayan rüya efekti)
@@ -138,14 +141,14 @@ export default class DreamMiniGame extends Phaser.Scene {
     });
 
     // İpucu
-    this.add.text(W / 2, H - 14, 'FARE / OK TUSLARI ILE HAREKET ET', {
-      fontFamily: '"Press Start 2P"', fontSize: '5px', fill: '#776699',
+    this.add.text(W / 2, H - 14, t('dream.hint'), {
+      fontFamily: FONT, fontSize: '9px', fill: '#776699',
     }).setOrigin(0.5);
   }
 
   update() {
     if (this._gameOver) return;
-    const H = 360;
+    const H = HEIGHT;
 
     // Klavye kontrol
     if (this._keys.up.isDown) {
@@ -176,7 +179,7 @@ export default class DreamMiniGame extends Phaser.Scene {
       );
       if (dist < 35) {
         this._score += col.points;
-        this._scoreTxt.setText('PUAN: ' + this._score);
+        this._scoreTxt.setText(t('mini.score', { n: this._score }));
         soundManager.playScore();
 
         // Parlama efekti
@@ -223,7 +226,7 @@ export default class DreamMiniGame extends Phaser.Scene {
 
   _spawnFish() {
     if (this._gameOver) return;
-    const W = 480, H = 360;
+    const W = WIDTH, H = HEIGHT;
     const y = Phaser.Math.Between(50, H - 60);
     const isStar = Phaser.Math.Between(0, 3) === 0; // %25 yıldız
 
@@ -247,7 +250,7 @@ export default class DreamMiniGame extends Phaser.Scene {
 
   _spawnNightmare() {
     if (this._gameOver) return;
-    const W = 480, H = 360;
+    const W = WIDTH, H = HEIGHT;
     const y = Phaser.Math.Between(50, H - 60);
     const gfx = this.add.image(W + 30, y, 'nightmare_cloud').setScale(2);
 
@@ -283,12 +286,12 @@ export default class DreamMiniGame extends Phaser.Scene {
     this._collectibles = [];
     this._nightmares = [];
 
-    this.time.delayedCall(600, () => this._showResult('KABUS!'));
+    this.time.delayedCall(600, () => this._showResult(t('dream.nightmare')));
   }
 
   _countdown() {
     this._timeLeft--;
-    this._timeTxt.setText('SURE: ' + this._timeLeft);
+    this._timeTxt.setText(t('mini.time', { n: this._timeLeft }));
     if (this._timeLeft <= 0) {
       this._gameOver = true;
       this.time.removeAllEvents();
@@ -296,41 +299,41 @@ export default class DreamMiniGame extends Phaser.Scene {
       this._nightmares.forEach(n => { if (n.gfx.active) n.gfx.destroy(); });
       this._collectibles = [];
       this._nightmares = [];
-      this._showResult('RUYA BITTI!');
+      this._showResult(t('dream.over'));
     }
   }
 
   _showResult(title) {
-    const W = 480, H = 360;
+    const W = WIDTH, H = HEIGHT;
     const energyBonus = Math.min(10 + this._score * 2, 30);
 
     this.add.rectangle(W / 2, H / 2, 320, 180, 0x1a0a2e, 0.95)
       .setStrokeStyle(2, 0xffd166).setOrigin(0.5);
 
     this.add.text(W / 2, H / 2 - 60, title, {
-      fontFamily: '"Press Start 2P"', fontSize: '12px', fill: '#ffd166',
+      fontFamily: FONT, fontSize: '15px', fill: '#ffd166',
     }).setOrigin(0.5);
 
-    this.add.text(W / 2, H / 2 - 25, `PUAN: ${this._score}`, {
-      fontFamily: '"Press Start 2P"', fontSize: '10px', fill: '#ffffff',
+    this.add.text(W / 2, H / 2 - 25, t('mini.score', { n: this._score }), {
+      fontFamily: FONT, fontSize: '13px', fill: '#ffffff',
     }).setOrigin(0.5);
 
-    this.add.text(W / 2, H / 2 + 5, `+${energyBonus} ENERJI`, {
-      fontFamily: '"Press Start 2P"', fontSize: '9px', fill: '#2a9d8f',
+    this.add.text(W / 2, H / 2 + 5, t('dream.energy', { n: energyBonus }), {
+      fontFamily: FONT, fontSize: '12px', fill: '#2a9d8f',
     }).setOrigin(0.5);
 
     if (this._score > 0) {
-      this.add.text(W / 2, H / 2 + 25, 'Guzel ruyalar gordun!', {
-        fontFamily: '"Press Start 2P"', fontSize: '6px', fill: '#ccaaff',
+      this.add.text(W / 2, H / 2 + 25, t('dream.good'), {
+        fontFamily: FONT, fontSize: '10px', fill: '#ccaaff',
       }).setOrigin(0.5);
     } else {
-      this.add.text(W / 2, H / 2 + 25, 'Kabuslar kovaladilar!', {
-        fontFamily: '"Press Start 2P"', fontSize: '6px', fill: '#ff6666',
+      this.add.text(W / 2, H / 2 + 25, t('dream.bad'), {
+        fontFamily: FONT, fontSize: '10px', fill: '#ff6666',
       }).setOrigin(0.5);
     }
 
-    const btn = this.add.text(W / 2, H / 2 + 60, '[ UYAN ]', {
-      fontFamily: '"Press Start 2P"', fontSize: '10px', fill: '#ffffff',
+    const btn = this.add.text(W / 2, H / 2 + 60, t('dream.wake'), {
+      fontFamily: FONT, fontSize: '13px', fill: '#ffffff',
       backgroundColor: '#457b9d', padding: { x: 16, y: 8 },
     }).setOrigin(0.5).setInteractive({ useHandCursor: true });
 

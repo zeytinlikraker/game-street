@@ -1,4 +1,7 @@
 import { soundManager } from '../audio/SoundManager.js';
+import { WIDTH, HEIGHT } from '../art/layout.js';
+import { t, getLanguage } from '../i18n/index.js';
+import { FONT } from '../ui/theme.js';
 
 /**
  * YarnMiniGame — Yumak Sarma (Timing oyunu)
@@ -22,28 +25,28 @@ export default class YarnMiniGame extends Phaser.Scene {
   }
 
   create() {
-    const W = 480, H = 360;
-    const CX = W / 2, CY = 170;
+    const W = WIDTH, H = HEIGHT;
+    const CX = W / 2, CY = 220;
     const RADIUS = 80;
 
     this.add.rectangle(0, 0, W, H, 0x2d1b4e).setOrigin(0, 0);
 
-    this.add.text(W / 2, 18, 'YUMAK SARMA!', {
-      fontFamily: '"Press Start 2P"', fontSize: '10px', fill: '#ffd166'
+    this.add.text(W / 2, 18, t('game.yarn.title'), {
+      fontFamily: FONT, fontSize: '13px', fill: '#ffd166'
     }).setOrigin(0.5);
 
     this.add.text(14, 14, '[X]', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#e63946',
+      fontFamily: FONT, fontSize: '11px', fill: '#e63946',
       backgroundColor: 'rgba(0,0,0,0.5)', padding: { x: 4, y: 3 },
     }).setInteractive({ useHandCursor: true }).setDepth(200)
       .on('pointerover', function() { this.setStyle({ fill: '#ff6666' }); })
       .on('pointerout',  function() { this.setStyle({ fill: '#e63946' }); })
       .on('pointerdown', () => { this._onComplete(0); this.scene.stop('YarnMiniGame'); });
-    this._scoreTxt = this.add.text(50, 14, 'PUAN: 0', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#2a9d8f'
+    this._scoreTxt = this.add.text(50, 14, t('mini.score', { n: 0 }), {
+      fontFamily: FONT, fontSize: '11px', fill: '#2a9d8f'
     });
-    this._timeTxt = this.add.text(W - 20, 14, 'SURE: 20', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#e63946'
+    this._timeTxt = this.add.text(W - 20, 14, t('mini.time', { n: 20 }), {
+      fontFamily: FONT, fontSize: '11px', fill: '#e63946'
     }).setOrigin(1, 0);
 
     // Dış çember (arkaplan)
@@ -65,7 +68,7 @@ export default class YarnMiniGame extends Phaser.Scene {
 
     // Sonuç göstergesi
     this._resultTxt = this.add.text(CX, CY + RADIUS + 40, '', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#ffffff'
+      fontFamily: FONT, fontSize: '11px', fill: '#ffffff'
     }).setOrigin(0.5);
 
     // Tıklama
@@ -80,8 +83,8 @@ export default class YarnMiniGame extends Phaser.Scene {
       loop: true,
     });
 
-    this.add.text(W / 2, H - 16, 'YESIL BOLGEDE TIKLA!', {
-      fontFamily: '"Press Start 2P"', fontSize: '6px', fill: '#888'
+    this.add.text(W / 2, H - 16, t('game.yarn.hint'), {
+      fontFamily: FONT, fontSize: '10px', fill: '#888'
     }).setOrigin(0.5);
   }
 
@@ -147,7 +150,7 @@ export default class YarnMiniGame extends Phaser.Scene {
     if (inZone) {
       // Başarılı!
       this._score++;
-      this._scoreTxt.setText('PUAN: ' + this._score);
+      this._scoreTxt.setText(t('mini.score', { n: this._score }));
       soundManager.playScore();
 
       // Yumak büyüme efekti
@@ -160,7 +163,7 @@ export default class YarnMiniGame extends Phaser.Scene {
         ease: 'Back.easeOut',
       });
 
-      this._resultTxt.setText('HARIKA!').setStyle({ fill: '#2a9d8f' });
+      this._resultTxt.setText(t('mini.great')).setStyle({ fill: '#2a9d8f' });
 
       // Zorluk artışı
       this._speed = Math.min(this._speed + 0.2, 6);
@@ -171,7 +174,7 @@ export default class YarnMiniGame extends Phaser.Scene {
       this._drawZone(this._needleCX, this._needleCY, this._needleR);
     } else {
       // Başarısız
-      this._resultTxt.setText('KACIRDIN!').setStyle({ fill: '#e63946' });
+      this._resultTxt.setText(t('mini.missed')).setStyle({ fill: '#e63946' });
       soundManager.playBounce();
 
       // Yumak titreme
@@ -192,7 +195,7 @@ export default class YarnMiniGame extends Phaser.Scene {
 
   _countdown() {
     this._timeLeft--;
-    this._timeTxt.setText('SURE: ' + this._timeLeft);
+    this._timeTxt.setText(t('mini.time', { n: this._timeLeft }));
     if (this._timeLeft <= 0) this._endGame();
   }
 
@@ -201,22 +204,22 @@ export default class YarnMiniGame extends Phaser.Scene {
     soundManager.playGameOver();
     this.time.removeAllEvents();
 
-    const W = 480, H = 360;
+    const W = WIDTH, H = HEIGHT;
     this.add.rectangle(W / 2, H / 2, 320, 160, 0x0f0f1e, 0.95).setOrigin(0.5);
-    this.add.text(W / 2, H / 2 - 50, 'OYUN BITTI!', {
-      fontFamily: '"Press Start 2P"', fontSize: '12px', fill: '#ffd166'
+    this.add.text(W / 2, H / 2 - 50, t('mini.over'), {
+      fontFamily: FONT, fontSize: '15px', fill: '#ffd166'
     }).setOrigin(0.5);
-    this.add.text(W / 2, H / 2 - 10, `PUAN: ${this._score}`, {
-      fontFamily: '"Press Start 2P"', fontSize: '10px', fill: '#2a9d8f'
+    this.add.text(W / 2, H / 2 - 10, t('mini.score', { n: this._score }), {
+      fontFamily: FONT, fontSize: '13px', fill: '#2a9d8f'
     }).setOrigin(0.5);
 
     const bonus = Math.min(this._score * 3, 30);
-    this.add.text(W / 2, H / 2 + 20, `+${bonus} MUTLULUK`, {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#e63946'
+    this.add.text(W / 2, H / 2 + 20, t('mini.bonus', { n: bonus }), {
+      fontFamily: FONT, fontSize: '11px', fill: '#e63946'
     }).setOrigin(0.5);
 
-    const btn = this.add.text(W / 2, H / 2 + 55, '[ DEVAM ]', {
-      fontFamily: '"Press Start 2P"', fontSize: '9px', fill: '#ffffff',
+    const btn = this.add.text(W / 2, H / 2 + 55, t('mini.continue'), {
+      fontFamily: FONT, fontSize: '12px', fill: '#ffffff',
       backgroundColor: '#457b9d', padding: { x: 12, y: 8 },
     }).setOrigin(0.5).setInteractive({ useHandCursor: true });
     btn.on('pointerover', () => btn.setStyle({ fill: '#ffd166' }));

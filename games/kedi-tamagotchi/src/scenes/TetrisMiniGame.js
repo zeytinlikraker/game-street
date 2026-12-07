@@ -1,11 +1,14 @@
 import { soundManager } from '../audio/SoundManager.js';
+import { WIDTH, HEIGHT } from '../art/layout.js';
+import { t, getLanguage } from '../i18n/index.js';
+import { FONT } from '../ui/theme.js';
 
 /**
  * TetrisMiniGame — Kedi Tetris
  * 8x14 grid, kedi temalı bloklar düşer.
  * Satır tamamla = puan. Üste ulaşırsa oyun biter.
  */
-const COLS = 8, ROWS = 14, CELL = 22;
+const COLS = 8, ROWS = 14, CELL = 26;
 const SHAPES = [
   { cells: [[0,0],[1,0],[0,1],[1,1]], textureKey: 'tb_red' },     // kare
   { cells: [[0,0],[1,0],[2,0],[3,0]], textureKey: 'tb_blue' },    // I
@@ -34,27 +37,27 @@ export default class TetrisMiniGame extends Phaser.Scene {
   }
 
   create() {
-    const W = 480, H = 360;
+    const W = WIDTH, H = HEIGHT;
     this.add.rectangle(0, 0, W, H, 0x0f0f1e).setOrigin(0, 0);
 
-    this.add.text(W / 2, 14, 'KEDI TETRIS!', {
-      fontFamily: '"Press Start 2P"', fontSize: '10px', fill: '#ffd166',
+    this.add.text(W / 2, 14, t('game.tetris.title'), {
+      fontFamily: FONT, fontSize: '13px', fill: '#ffd166',
     }).setOrigin(0.5);
 
     this.add.text(14, 14, '[X]', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#e63946',
+      fontFamily: FONT, fontSize: '11px', fill: '#e63946',
       backgroundColor: 'rgba(0,0,0,0.5)', padding: { x: 4, y: 3 },
     }).setInteractive({ useHandCursor: true }).setDepth(200)
       .on('pointerover', function() { this.setStyle({ fill: '#ff6666' }); })
       .on('pointerout',  function() { this.setStyle({ fill: '#e63946' }); })
       .on('pointerdown', () => { this._onComplete(0); this.scene.stop('TetrisMiniGame'); });
-    this._scoreTxt = this.add.text(50, 14, 'PUAN: 0', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#2a9d8f',
+    this._scoreTxt = this.add.text(50, 14, t('mini.score', { n: 0 }), {
+      fontFamily: FONT, fontSize: '11px', fill: '#2a9d8f',
     });
 
     // Grid başlangıcı
-    this._gridX = (W - COLS * CELL) / 2;
-    this._gridY = 30;
+    this._gridX = 16;
+    this._gridY = 44;
 
     // Grid arkaplan
     const gridGfx = this.add.graphics();
@@ -100,12 +103,12 @@ export default class TetrisMiniGame extends Phaser.Scene {
 
     // Sıradaki blok gösterimi
     this._nextShape = null;
-    this._nextTxt = this.add.text(this._gridX + COLS * CELL + 16, 50, 'SIRADAKI:', {
-      fontFamily: '"Press Start 2P"', fontSize: '6px', fill: '#888',
+    this._nextTxt = this.add.text(this._gridX + COLS * CELL + 16, 50, t('mini.next'), {
+      fontFamily: FONT, fontSize: '10px', fill: '#888',
     });
 
-    this.add.text(W / 2, H - 10, 'SOL/SAG: HAREKET  YUKARI: DONDUR  ASAGI: DUSUR', {
-      fontFamily: '"Press Start 2P"', fontSize: '4px', fill: '#555',
+    this.add.text(W / 2, H - 24, t('game.tetris.hint'), {
+      fontFamily: FONT, fontSize: '9px', fill: '#777', align: 'center',
     }).setOrigin(0.5);
 
     // İlk blok + sıradaki hemen hazır olsun
@@ -200,7 +203,7 @@ export default class TetrisMiniGame extends Phaser.Scene {
     }
     if (cleared > 0) {
       this._score += cleared * cleared; // combo bonus
-      this._scoreTxt.setText('PUAN: ' + this._score);
+      this._scoreTxt.setText(t('mini.score', { n: this._score }));
       soundManager.playScore();
       // Hız artışı
       this._dropInterval = Math.max(150, this._dropInterval - cleared * 20);
@@ -260,20 +263,20 @@ export default class TetrisMiniGame extends Phaser.Scene {
     this._gameOver = true;
     soundManager.playGameOver();
 
-    const W = 480, H = 360;
+    const W = WIDTH, H = HEIGHT;
     this.add.rectangle(W / 2, H / 2, 320, 160, 0x0f0f1e, 0.95).setOrigin(0.5).setDepth(100);
-    this.add.text(W / 2, H / 2 - 50, 'OYUN BITTI!', {
-      fontFamily: '"Press Start 2P"', fontSize: '12px', fill: '#ffd166',
+    this.add.text(W / 2, H / 2 - 50, t('mini.over'), {
+      fontFamily: FONT, fontSize: '15px', fill: '#ffd166',
     }).setOrigin(0.5).setDepth(100);
-    this.add.text(W / 2, H / 2 - 10, `PUAN: ${this._score}`, {
-      fontFamily: '"Press Start 2P"', fontSize: '10px', fill: '#2a9d8f',
+    this.add.text(W / 2, H / 2 - 10, t('mini.score', { n: this._score }), {
+      fontFamily: FONT, fontSize: '13px', fill: '#2a9d8f',
     }).setOrigin(0.5).setDepth(100);
     const bonus = Math.min(this._score * 3, 30);
-    this.add.text(W / 2, H / 2 + 20, `+${bonus} MUTLULUK`, {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#e63946',
+    this.add.text(W / 2, H / 2 + 20, t('mini.bonus', { n: bonus }), {
+      fontFamily: FONT, fontSize: '11px', fill: '#e63946',
     }).setOrigin(0.5).setDepth(100);
-    const btn = this.add.text(W / 2, H / 2 + 55, '[ DEVAM ]', {
-      fontFamily: '"Press Start 2P"', fontSize: '9px', fill: '#ffffff',
+    const btn = this.add.text(W / 2, H / 2 + 55, t('mini.continue'), {
+      fontFamily: FONT, fontSize: '12px', fill: '#ffffff',
       backgroundColor: '#457b9d', padding: { x: 12, y: 8 },
     }).setOrigin(0.5).setInteractive({ useHandCursor: true }).setDepth(100);
     btn.on('pointerover', () => btn.setStyle({ fill: '#ffd166' }));

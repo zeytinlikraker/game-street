@@ -411,7 +411,7 @@ export default class CatSprite {
     const anims = this.scene.anims;
     const f = (nums) => nums.map(n => ({ key: 'cat_sheet', frame: n }));
 
-    ['cat_idle','cat_happy','cat_hungry','cat_sleeping','cat_bathing','cat_dead','cat_tired','cat_bored'].forEach(k => {
+    ['cat_idle','cat_happy','cat_hungry','cat_sleeping','cat_bathing','cat_dead','cat_tired','cat_bored','cat_sick'].forEach(k => {
       if (anims.exists(k)) anims.remove(k);
     });
 

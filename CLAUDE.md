@@ -147,13 +147,14 @@ Mevcut durum (`games/kedi-tamagotchi`):
 Kararlar: kedi ölçeği 3 kalır (kitten 2, young 2.5); isim girişi yok, hazır isim listesinden seçilir (`systems/names.js`, TR ve EN ayrı 20 isim); tüm metinler çevrilir, Türkçe korunur (`i18n/tr.js`, `i18n/en.js`; dil `?lang=` yoksa tarayıcıdan).
 - Adım 1 tamam (inceleme). Kullanılan dosyalar `audio/SoundManager.js`, `sprites/CatSprite.js`, `ui/StatsUI.js`; `scenes/` altındaki üç kopya kullanılmıyor (silme aracı olmadığı için duruyor, elle silinebilir).
 - Adım 2 tamam: tuval 360x480, 30 fps, `noAudio`, `windowEvents:false`. `art/layout.js` sabitleri (oda 0,104 360x288; kedi sınırları, yatak, kase, tuvalet). HUD Phaser'da (`ui/StatsUI.js`, `ui/Button.js`, `ui/theme.js`; depth 1000+): üst şerit (ad, dolap, müzik, ses, sıfırla), 2 sütun durum çubukları, alt sırada 7 aksiyon düğmesi, mesaj balonu, sıfırlama onay kutusu. `StatsUI` API'si eskisiyle aynı (`update`, `showMessage`, `setButtonEnabled('btn-feed')`, `updateSleepButtons`). Pixel ikonlar `art/icons.js` (8x8). Oda arka planı 360 genişliğe yeniden yerleştirildi (`BootScene`, `translateCanvas`). `IntroScene` yeniden yazıldı (renk + hazır isim). DOM HUD ve Google Fonts kaldırıldı. Kayıt şeması değişmedi.
-- Açık (Adım 3+): `GameSelectScene`, `IdCardScene` (isim düzenleme hâlâ `prompt`, hazır listeye çevrilecek), `WardrobeScene` ve 11 mini oyun hâlâ 480x360 ve Press Start 2P fontunda; Oyna düğmesi bunlara gider, yerleşimleri adım 3'te yeniden yapılacak. Ses hâlâ eski `soundManager` (Adım 4).
+- Adım 3 tamam: 11 mini oyun 360x480'e yeniden yerleştirildi (sistem fontu, `t()` ile TR/EN); `GameSelectScene` (2 sütun, pixel ikonlar, talimat paneli), `IdCardScene` (`<` `>` ile hazır isim seçimi, `cat-renamed` olayı) ve `WardrobeScene` (dikey, pixel aksesuar ikonları) yeniden yazıldı. Not: renk değişince `cat_sheet` dokusu yeniden üretildiği için dokuya bağlı animasyonlar (`wardrobe_idle`, `idcard_idle`, `cat_*`) silinip yeniden kurulmalı; yoksa `sourceSize` null hatası verir.
+- Açık: ses hâlâ eski `soundManager` (Adım 4). Adım 4'e eklenen iş: kedi tamagotchinin müziği değişecek; Tea House ve Aquarium'daki generatif lofi (`audio/lofi.js`, `systems/music.js`) tüm oyunlarda aynı çalacak, mini oyunlarda da (eski `startGameBGM` müziği kalkar).
 
 Önerilen adımlar (her adımda onay):
 1. Kedi koduna ve kayıt şemasına bakıp ne korunacağını belirle (kedi çizimi, mini oyun mantıkları, kayıt). Mini oyunların hangi koordinat sistemine bağlı olduğunu çıkar (çoğu 480x360 sabit).
 2. Tuvali 360x480 yap: Game sahnesini dikey düzene çevir (kedi ortada, üstte durum çubukları, altta aksiyon butonları), HUD'u Phaser içine al, DOM elemanlarını kaldır. Tea House'un `HudControls`/`Button`/`Overlay` kalıplarını örnek al.
 3. Mini oyunları 360x480'e uyarla (tek tek; ölçekleme yerine yeniden yerleşim).
-4. Ses/ayarlar: Tea House/Aquarium `Settings` + `AudioEngine` kalıbı; müzik ve efekt ayrı açılıp kapanır (Game Street'te de böyle).
+4. Ses/ayarlar: Tea House/Aquarium `Settings` + `AudioEngine` kalıbı; müzik ve efekt ayrı açılıp kapanır (Game Street'te de böyle). Kedi müziği değişir: üç oyunda aynı lofi çalar.
 5. TR/EN: üç oyun için `i18n` ve `?lang=`.
 6. Test + tarayıcı doğrulaması, README/CLAUDE.md güncelle.
 

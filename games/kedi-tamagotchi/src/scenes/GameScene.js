@@ -455,7 +455,6 @@ export default class GameScene extends Phaser.Scene {
   }
 
   _onMiniGameComplete(bonus) {
-    soundManager.stopGameBGM();
     soundManager.startBGM();
     this.scene.resume('GameScene');
     this._setButtonsEnabled(true);
@@ -1205,6 +1204,7 @@ export default class GameScene extends Phaser.Scene {
     localStorage.removeItem(SAVE_KEY);
     localStorage.removeItem('kedi_bgm_muted');
     localStorage.removeItem('kedi_sfx_muted');
+    localStorage.removeItem('kedi_settings');
     soundManager.stopBGM();
     location.reload();
   }

@@ -1,4 +1,7 @@
 import { soundManager } from '../audio/SoundManager.js';
+import { WIDTH, HEIGHT } from '../art/layout.js';
+import { t, getLanguage } from '../i18n/index.js';
+import { FONT } from '../ui/theme.js';
 
 /**
  * FishMiniGame — Balık Yakalama Mini Oyunu
@@ -15,7 +18,7 @@ export default class FishMiniGame extends Phaser.Scene {
     this._onComplete = data.onComplete || (() => {});
     this._score     = 0;
     this._timeLeft  = 20;
-    this._catX      = 240;
+    this._catX      = WIDTH / 2;
     this._fishes    = [];
     this._keys      = null;
     this._gameOver  = false;
@@ -23,7 +26,7 @@ export default class FishMiniGame extends Phaser.Scene {
   }
 
   create() {
-    const W = 480, H = 360;
+    const W = WIDTH, H = HEIGHT;
 
     // Arkaplan
     this.add.rectangle(0, 0, W, H, 0x0d3b6e).setOrigin(0, 0);
@@ -35,22 +38,22 @@ export default class FishMiniGame extends Phaser.Scene {
     this.add.rectangle(0, H - 60, W, 60, 0x6b4c2a).setOrigin(0, 0);
     this.add.rectangle(0, H - 60, W, 4, 0x8b6914).setOrigin(0, 0);
 
-    this.add.text(W / 2, 18, 'BALIK YAKALAMA!', {
-      fontFamily: '"Press Start 2P"', fontSize: '10px', fill: '#ffd166'
+    this.add.text(W / 2, 18, t('game.fish.title'), {
+      fontFamily: FONT, fontSize: '13px', fill: '#ffd166'
     }).setOrigin(0.5);
 
     this.add.text(14, 14, '[X]', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#e63946',
+      fontFamily: FONT, fontSize: '11px', fill: '#e63946',
       backgroundColor: 'rgba(0,0,0,0.5)', padding: { x: 4, y: 3 },
     }).setInteractive({ useHandCursor: true }).setDepth(200)
       .on('pointerover', function() { this.setStyle({ fill: '#ff6666' }); })
       .on('pointerout',  function() { this.setStyle({ fill: '#e63946' }); })
       .on('pointerdown', () => { this._onComplete(0); this.scene.stop('FishMiniGame'); });
-    this._scoreTxt = this.add.text(50, 14, 'PUAN: 0', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#2a9d8f'
+    this._scoreTxt = this.add.text(50, 14, t('mini.score', { n: 0 }), {
+      fontFamily: FONT, fontSize: '11px', fill: '#2a9d8f'
     });
-    this._timeTxt = this.add.text(W - 20, 14, 'SURE: 20', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#e63946'
+    this._timeTxt = this.add.text(W - 20, 14, t('mini.time', { n: 20 }), {
+      fontFamily: FONT, fontSize: '11px', fill: '#e63946'
     }).setOrigin(1, 0);
 
     // Kedi
@@ -72,10 +75,10 @@ export default class FishMiniGame extends Phaser.Scene {
 
     // Fare / dokunma ile kedi hareketi
     this.input.on('pointermove', (ptr) => {
-      if (!this._gameOver) this._targetX = Phaser.Math.Clamp(ptr.x, 40, 440);
+      if (!this._gameOver) this._targetX = Phaser.Math.Clamp(ptr.x, 40, 320);
     });
     this.input.on('pointerdown', (ptr) => {
-      if (!this._gameOver) this._targetX = Phaser.Math.Clamp(ptr.x, 40, 440);
+      if (!this._gameOver) this._targetX = Phaser.Math.Clamp(ptr.x, 40, 320);
     });
 
     // Balık spawn timer
@@ -95,15 +98,15 @@ export default class FishMiniGame extends Phaser.Scene {
     });
 
     // İpucu
-    this.add.text(W / 2, H - 24, 'OK TUS / FARE ILE HAREKET ET', {
-      fontFamily: '"Press Start 2P"', fontSize: '5px', fill: '#888'
+    this.add.text(W / 2, H - 24, t('game.fish.hint'), {
+      fontFamily: FONT, fontSize: '9px', fill: '#888'
     }).setOrigin(0.5);
   }
 
   update() {
     if (this._gameOver) return;
 
-    const W = 480;
+    const W = WIDTH;
     const speed = 5;
 
     // Klavye hareketi
@@ -112,7 +115,7 @@ export default class FishMiniGame extends Phaser.Scene {
       this._catGfx.setFlipX(true);
       this._targetX = null;
     } else if (this._keys.right.isDown) {
-      this._catX = Math.min(440, this._catX + speed);
+      this._catX = Math.min(320, this._catX + speed);
       this._catGfx.setFlipX(false);
       this._targetX = null;
     } else if (this._targetX !== null) {
@@ -153,7 +156,7 @@ export default class FishMiniGame extends Phaser.Scene {
 
   _spawnFish() {
     if (this._gameOver) return;
-    const W = 480;
+    const W = WIDTH;
     const x = Phaser.Math.Between(30, W - 30);
     const fish = this.add.image(x, -20, 'fish').setScale(2).setAngle(90);
     this._fishes.push(fish);
@@ -161,7 +164,7 @@ export default class FishMiniGame extends Phaser.Scene {
     // Balık düşme hareketi
     this.tweens.add({
       targets: fish,
-      y: 320,
+      y: 440,
       duration: Phaser.Math.Between(1800, 3200),
       ease: 'Linear',
       onComplete: () => {
@@ -174,7 +177,7 @@ export default class FishMiniGame extends Phaser.Scene {
 
   _catchFish(fish, idx) {
     this._score++;
-    this._scoreTxt.setText('PUAN: ' + this._score);
+    this._scoreTxt.setText(t('mini.score', { n: this._score }));
     soundManager.playScore();
     fish.destroy();
     this._fishes.splice(idx, 1);
@@ -198,7 +201,7 @@ export default class FishMiniGame extends Phaser.Scene {
 
   _countdown() {
     this._timeLeft--;
-    this._timeTxt.setText('SURE: ' + this._timeLeft);
+    this._timeTxt.setText(t('mini.time', { n: this._timeLeft }));
     if (this._timeLeft <= 0) this._endGame();
   }
 
@@ -211,22 +214,22 @@ export default class FishMiniGame extends Phaser.Scene {
     this._fishes.forEach(f => { if (f.active) f.destroy(); });
     this._fishes = [];
 
-    const W = 480, H = 360;
+    const W = WIDTH, H = HEIGHT;
     this.add.rectangle(W / 2, H / 2, 320, 160, 0x0f0f1e, 0.95).setOrigin(0.5);
-    this.add.text(W / 2, H / 2 - 50, 'OYUN BITTI!', {
-      fontFamily: '"Press Start 2P"', fontSize: '12px', fill: '#ffd166'
+    this.add.text(W / 2, H / 2 - 50, t('mini.over'), {
+      fontFamily: FONT, fontSize: '15px', fill: '#ffd166'
     }).setOrigin(0.5);
-    this.add.text(W / 2, H / 2 - 10, `PUAN: ${this._score}`, {
-      fontFamily: '"Press Start 2P"', fontSize: '10px', fill: '#2a9d8f'
+    this.add.text(W / 2, H / 2 - 10, t('mini.score', { n: this._score }), {
+      fontFamily: FONT, fontSize: '13px', fill: '#2a9d8f'
     }).setOrigin(0.5);
 
     const bonus = Math.min(this._score * 3, 30);
-    this.add.text(W / 2, H / 2 + 20, `+${bonus} MUTLULUK`, {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#e63946'
+    this.add.text(W / 2, H / 2 + 20, t('mini.bonus', { n: bonus }), {
+      fontFamily: FONT, fontSize: '11px', fill: '#e63946'
     }).setOrigin(0.5);
 
-    const btn = this.add.text(W / 2, H / 2 + 55, '[ DEVAM ]', {
-      fontFamily: '"Press Start 2P"', fontSize: '9px', fill: '#ffffff',
+    const btn = this.add.text(W / 2, H / 2 + 55, t('mini.continue'), {
+      fontFamily: FONT, fontSize: '12px', fill: '#ffffff',
       backgroundColor: '#457b9d', padding: { x: 12, y: 8 },
     }).setOrigin(0.5).setInteractive({ useHandCursor: true });
 

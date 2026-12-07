@@ -1,4 +1,7 @@
 import { soundManager } from '../audio/SoundManager.js';
+import { WIDTH, HEIGHT } from '../art/layout.js';
+import { t, getLanguage } from '../i18n/index.js';
+import { FONT } from '../ui/theme.js';
 
 /**
  * BirdMiniGame — Kuş Gözleme
@@ -19,7 +22,7 @@ export default class BirdMiniGame extends Phaser.Scene {
   }
 
   create() {
-    const W = 480, H = 360;
+    const W = WIDTH, H = HEIGHT;
 
     // Gökyüzü arkaplan
     this.add.rectangle(0, 0, W, H, 0x87ceeb).setOrigin(0, 0);
@@ -51,22 +54,22 @@ export default class BirdMiniGame extends Phaser.Scene {
       });
     }
 
-    this.add.text(W / 2, 14, 'KUS GOZLEME!', {
-      fontFamily: '"Press Start 2P"', fontSize: '10px', fill: '#1a1a2e',
+    this.add.text(W / 2, 14, t('game.bird.title'), {
+      fontFamily: FONT, fontSize: '13px', fill: '#1a1a2e',
     }).setOrigin(0.5);
 
     this.add.text(14, 14, '[X]', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#e63946',
+      fontFamily: FONT, fontSize: '11px', fill: '#e63946',
       backgroundColor: 'rgba(0,0,0,0.5)', padding: { x: 4, y: 3 },
     }).setInteractive({ useHandCursor: true }).setDepth(200)
       .on('pointerover', function() { this.setStyle({ fill: '#ff6666' }); })
       .on('pointerout',  function() { this.setStyle({ fill: '#e63946' }); })
       .on('pointerdown', () => { this._onComplete(0); this.scene.stop('BirdMiniGame'); });
-    this._scoreTxt = this.add.text(50, 14, 'PUAN: 0', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#2a9d8f',
+    this._scoreTxt = this.add.text(50, 14, t('mini.score', { n: 0 }), {
+      fontFamily: FONT, fontSize: '11px', fill: '#2a9d8f',
     });
-    this._timeTxt = this.add.text(W - 40, 14, 'SURE: 20', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#e63946',
+    this._timeTxt = this.add.text(W - 40, 14, t('mini.time', { n: 20 }), {
+      fontFamily: FONT, fontSize: '11px', fill: '#e63946',
     }).setOrigin(1, 0);
 
     // Kuş spawn timer
@@ -89,14 +92,14 @@ export default class BirdMiniGame extends Phaser.Scene {
     const catSil = this.add.sprite(80, H - 55, 'cat_sheet', 0)
       .setScale(2).setAlpha(0.6).setTint(0x333333);
 
-    this.add.text(W / 2, H - 20, 'KUSLARA TIKLA! BULUTLARDAN KACIN!', {
-      fontFamily: '"Press Start 2P"', fontSize: '5px', fill: '#8a6090',
+    this.add.text(W / 2, H - 20, t('game.bird.hint'), {
+      fontFamily: FONT, fontSize: '9px', fill: '#8a6090',
     }).setOrigin(0.5);
   }
 
   _spawnObject() {
     if (this._gameOver) return;
-    const W = 480, H = 360;
+    const W = WIDTH, H = HEIGHT;
 
     // Bulut mu kuş mu? (%25 bulut)
     const isCloud = Phaser.Math.Between(0, 3) === 0;
@@ -109,7 +112,7 @@ export default class BirdMiniGame extends Phaser.Scene {
   }
 
   _spawnBird() {
-    const W = 480, H = 360;
+    const W = WIDTH, H = HEIGHT;
     // Kuş türü seç
     const roll = Phaser.Math.Between(0, 9);
     let birdType, points, speed;
@@ -159,7 +162,7 @@ export default class BirdMiniGame extends Phaser.Scene {
       if (!obj.alive || this._gameOver) return;
       obj.alive = false;
       this._score += points;
-      this._scoreTxt.setText('PUAN: ' + this._score);
+      this._scoreTxt.setText(t('mini.score', { n: this._score }));
       soundManager.playScore();
 
       // Tüy efekti
@@ -182,7 +185,7 @@ export default class BirdMiniGame extends Phaser.Scene {
 
       // Puan popup
       const popup = this.add.text(bird.x, bird.y - 20, `+${points}`, {
-        fontFamily: '"Press Start 2P"', fontSize: '10px', fill: '#ffd166',
+        fontFamily: FONT, fontSize: '13px', fill: '#ffd166',
       }).setOrigin(0.5);
       this.tweens.add({
         targets: popup, y: popup.y - 30, alpha: 0, duration: 600,
@@ -195,7 +198,7 @@ export default class BirdMiniGame extends Phaser.Scene {
   }
 
   _spawnCloud() {
-    const W = 480, H = 360;
+    const W = WIDTH, H = HEIGHT;
     const fromLeft = Phaser.Math.Between(0, 1) === 0;
     const startX = fromLeft ? -30 : W + 30;
     const endX = fromLeft ? W + 30 : -30;
@@ -224,12 +227,12 @@ export default class BirdMiniGame extends Phaser.Scene {
       if (!obj.alive || this._gameOver) return;
       obj.alive = false;
       this._score = Math.max(0, this._score - 1);
-      this._scoreTxt.setText('PUAN: ' + this._score);
+      this._scoreTxt.setText(t('mini.score', { n: this._score }));
       soundManager.playBounce();
 
       // Kırmızı X efekti
       const x = this.add.text(cloud.x, cloud.y, 'X', {
-        fontFamily: '"Press Start 2P"', fontSize: '14px', fill: '#e63946',
+        fontFamily: FONT, fontSize: '17px', fill: '#e63946',
       }).setOrigin(0.5);
       this.tweens.add({
         targets: x, scale: 2, alpha: 0, duration: 400,
@@ -246,7 +249,7 @@ export default class BirdMiniGame extends Phaser.Scene {
 
   _countdown() {
     this._timeLeft--;
-    this._timeTxt.setText('SURE: ' + this._timeLeft);
+    this._timeTxt.setText(t('mini.time', { n: this._timeLeft }));
     if (this._timeLeft <= 0) this._endGame();
   }
 
@@ -258,20 +261,20 @@ export default class BirdMiniGame extends Phaser.Scene {
       if (o.gfx && o.gfx.active) { this.tweens.killTweensOf(o.gfx); o.gfx.destroy(); }
     });
 
-    const W = 480, H = 360;
+    const W = WIDTH, H = HEIGHT;
     this.add.rectangle(W / 2, H / 2, 320, 160, 0x0f0f1e, 0.95).setOrigin(0.5);
-    this.add.text(W / 2, H / 2 - 50, 'OYUN BITTI!', {
-      fontFamily: '"Press Start 2P"', fontSize: '12px', fill: '#ffd166',
+    this.add.text(W / 2, H / 2 - 50, t('mini.over'), {
+      fontFamily: FONT, fontSize: '15px', fill: '#ffd166',
     }).setOrigin(0.5);
-    this.add.text(W / 2, H / 2 - 10, `PUAN: ${this._score}`, {
-      fontFamily: '"Press Start 2P"', fontSize: '10px', fill: '#2a9d8f',
+    this.add.text(W / 2, H / 2 - 10, t('mini.score', { n: this._score }), {
+      fontFamily: FONT, fontSize: '13px', fill: '#2a9d8f',
     }).setOrigin(0.5);
     const bonus = Math.min(this._score * 3, 30);
-    this.add.text(W / 2, H / 2 + 20, `+${bonus} MUTLULUK`, {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#e63946',
+    this.add.text(W / 2, H / 2 + 20, t('mini.bonus', { n: bonus }), {
+      fontFamily: FONT, fontSize: '11px', fill: '#e63946',
     }).setOrigin(0.5);
-    const btn = this.add.text(W / 2, H / 2 + 55, '[ DEVAM ]', {
-      fontFamily: '"Press Start 2P"', fontSize: '9px', fill: '#ffffff',
+    const btn = this.add.text(W / 2, H / 2 + 55, t('mini.continue'), {
+      fontFamily: FONT, fontSize: '12px', fill: '#ffffff',
       backgroundColor: '#457b9d', padding: { x: 12, y: 8 },
     }).setOrigin(0.5).setInteractive({ useHandCursor: true });
     btn.on('pointerover', () => btn.setStyle({ fill: '#ffd166' }));

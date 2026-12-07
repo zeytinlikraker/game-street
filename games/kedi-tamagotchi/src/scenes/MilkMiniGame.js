@@ -1,4 +1,7 @@
 import { soundManager } from '../audio/SoundManager.js';
+import { WIDTH, HEIGHT } from '../art/layout.js';
+import { t, getLanguage } from '../i18n/index.js';
+import { FONT } from '../ui/theme.js';
 
 /**
  * MilkMiniGame — Süt Doldurma
@@ -23,32 +26,32 @@ export default class MilkMiniGame extends Phaser.Scene {
   }
 
   create() {
-    const W = 480, H = 360;
+    const W = WIDTH, H = HEIGHT;
     this.add.rectangle(0, 0, W, H, 0x1a2a3e).setOrigin(0, 0);
 
-    this.add.text(W / 2, 18, 'SUT DOLDURMA!', {
-      fontFamily: '"Press Start 2P"', fontSize: '10px', fill: '#ffd166',
+    this.add.text(W / 2, 18, t('game.milk.title'), {
+      fontFamily: FONT, fontSize: '13px', fill: '#ffd166',
     }).setOrigin(0.5);
 
     this.add.text(14, 14, '[X]', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#e63946',
+      fontFamily: FONT, fontSize: '11px', fill: '#e63946',
       backgroundColor: 'rgba(0,0,0,0.5)', padding: { x: 4, y: 3 },
     }).setInteractive({ useHandCursor: true }).setDepth(200)
       .on('pointerover', function() { this.setStyle({ fill: '#ff6666' }); })
       .on('pointerout',  function() { this.setStyle({ fill: '#e63946' }); })
       .on('pointerdown', () => { this._onComplete(0); this.scene.stop('MilkMiniGame'); });
-    this._scoreTxt = this.add.text(50, 14, 'PUAN: 0', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#2a9d8f',
+    this._scoreTxt = this.add.text(50, 14, t('mini.score', { n: 0 }), {
+      fontFamily: FONT, fontSize: '11px', fill: '#2a9d8f',
     });
-    this._roundTxt = this.add.text(W - 20, 14, 'TUR: 1/5', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#e63946',
+    this._roundTxt = this.add.text(W - 20, 14, t('mini.round', { a: 1, b: 5 }), {
+      fontFamily: FONT, fontSize: '11px', fill: '#e63946',
     }).setOrigin(1, 0);
 
     // Bardak (büyük, ortada)
     this._glassX = W / 2;
-    this._glassY = 80;
-    this._glassW = 80;
-    this._glassH = 200;
+    this._glassY = 100;
+    this._glassW = 90;
+    this._glassH = 280;
 
     // Bardak çizimi
     this._glassBg = this.add.rectangle(this._glassX, this._glassY + this._glassH / 2,
@@ -66,8 +69,8 @@ export default class MilkMiniGame extends Phaser.Scene {
     ).setOrigin(0.5, 0.5);
 
     // Hedef label
-    this._targetLabel = this.add.text(this._glassX + this._glassW / 2 + 18, 0, 'HEDEF', {
-      fontFamily: '"Press Start 2P"', fontSize: '5px', fill: '#2a9d8f',
+    this._targetLabel = this.add.text(this._glassX + this._glassW / 2 + 18, 0, t('mini.target'), {
+      fontFamily: FONT, fontSize: '9px', fill: '#2a9d8f',
     }).setOrigin(0, 0.5);
 
     // Musluk
@@ -81,7 +84,7 @@ export default class MilkMiniGame extends Phaser.Scene {
 
     // Sonuç mesajı
     this._resultTxt = this.add.text(W / 2, H - 60, '', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#ffffff',
+      fontFamily: FONT, fontSize: '11px', fill: '#ffffff',
     }).setOrigin(0.5);
 
     // Tıklama / dokunma kontrol
@@ -94,8 +97,8 @@ export default class MilkMiniGame extends Phaser.Scene {
     this.input.keyboard.on('keydown-SPACE', () => { if (this._roundActive && !this._filling) this._startFill(); });
     this.input.keyboard.on('keyup-SPACE',   () => { if (this._filling) this._stopFill(); });
 
-    this.add.text(W / 2, H - 14, 'BASILI TUT = SUT AKAR, BIRAK = DURUR', {
-      fontFamily: '"Press Start 2P"', fontSize: '5px', fill: '#555',
+    this.add.text(W / 2, H - 14, t('game.milk.hint'), {
+      fontFamily: FONT, fontSize: '9px', fill: '#555',
     }).setOrigin(0.5);
 
     // İlk turu başlat
@@ -120,7 +123,7 @@ export default class MilkMiniGame extends Phaser.Scene {
 
   _startRound() {
     this._round++;
-    this._roundTxt.setText(`TUR: ${this._round}/${this._totalRounds}`);
+    this._roundTxt.setText(t('mini.round', { a: this._round, b: this._totalRounds }));
     this._milkLevel = 0;
     this._milkGfx.setSize(this._glassW - 6, 0);
     this._filling = false;
@@ -161,28 +164,28 @@ export default class MilkMiniGame extends Phaser.Scene {
     if (this._milkLevel >= this._glassH - 8) {
       // Taştı!
       points = 0;
-      msg = 'TASTI! 0 puan';
+      msg = t('milk.spilled');
       this._resultTxt.setStyle({ fill: '#e63946' });
     } else if (diff < 5) {
       points = 3;
-      msg = 'MUKEMMEL! +3 puan';
+      msg = t('milk.perfect');
       this._resultTxt.setStyle({ fill: '#2a9d8f' });
     } else if (diff < 15) {
       points = 2;
-      msg = 'IYI! +2 puan';
+      msg = t('milk.good');
       this._resultTxt.setStyle({ fill: '#ffd166' });
     } else if (diff < 30) {
       points = 1;
-      msg = 'FENA DEGIL! +1 puan';
+      msg = t('milk.ok');
       this._resultTxt.setStyle({ fill: '#ffffff' });
     } else {
       points = 0;
-      msg = 'KACIRILDI! 0 puan';
+      msg = t('milk.miss');
       this._resultTxt.setStyle({ fill: '#e63946' });
     }
 
     this._score += points;
-    this._scoreTxt.setText('PUAN: ' + this._score);
+    this._scoreTxt.setText(t('mini.score', { n: this._score }));
     this._resultTxt.setText(msg);
 
     if (points > 0) soundManager.playScore();
@@ -202,20 +205,20 @@ export default class MilkMiniGame extends Phaser.Scene {
     this._gameOver = true;
     soundManager.playGameOver();
 
-    const W = 480, H = 360;
+    const W = WIDTH, H = HEIGHT;
     this.add.rectangle(W / 2, H / 2, 320, 160, 0x0f0f1e, 0.95).setOrigin(0.5);
-    this.add.text(W / 2, H / 2 - 50, 'OYUN BITTI!', {
-      fontFamily: '"Press Start 2P"', fontSize: '12px', fill: '#ffd166',
+    this.add.text(W / 2, H / 2 - 50, t('mini.over'), {
+      fontFamily: FONT, fontSize: '15px', fill: '#ffd166',
     }).setOrigin(0.5);
-    this.add.text(W / 2, H / 2 - 10, `PUAN: ${this._score}`, {
-      fontFamily: '"Press Start 2P"', fontSize: '10px', fill: '#2a9d8f',
+    this.add.text(W / 2, H / 2 - 10, t('mini.score', { n: this._score }), {
+      fontFamily: FONT, fontSize: '13px', fill: '#2a9d8f',
     }).setOrigin(0.5);
     const bonus = Math.min(this._score * 3, 30);
-    this.add.text(W / 2, H / 2 + 20, `+${bonus} MUTLULUK`, {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#e63946',
+    this.add.text(W / 2, H / 2 + 20, t('mini.bonus', { n: bonus }), {
+      fontFamily: FONT, fontSize: '11px', fill: '#e63946',
     }).setOrigin(0.5);
-    const btn = this.add.text(W / 2, H / 2 + 55, '[ DEVAM ]', {
-      fontFamily: '"Press Start 2P"', fontSize: '9px', fill: '#ffffff',
+    const btn = this.add.text(W / 2, H / 2 + 55, t('mini.continue'), {
+      fontFamily: FONT, fontSize: '12px', fill: '#ffffff',
       backgroundColor: '#457b9d', padding: { x: 12, y: 8 },
     }).setOrigin(0.5).setInteractive({ useHandCursor: true });
     btn.on('pointerover', () => btn.setStyle({ fill: '#ffd166' }));

@@ -1,4 +1,8 @@
 import { soundManager } from '../audio/SoundManager.js';
+import { WIDTH, HEIGHT } from '../art/layout.js';
+import { t, getLanguage } from '../i18n/index.js';
+import { FONT } from '../ui/theme.js';
+import { wordsFor, wordPool } from '../systems/words.js';
 
 /**
  * WordMiniGame — Kelime Bulmaca
@@ -6,28 +10,7 @@ import { soundManager } from '../audio/SoundManager.js';
  * 5 tur, 45 saniye süre.
  */
 
-const WORD_DATA = [
-  // 4 harfli (kolay)
-  { word: 'MAMA', hint: 'Kedinin yiyecegi' },
-  { word: 'PATI', hint: 'Kedinin ayagi' },
-  { word: 'KEDI', hint: 'Bu oyundaki hayvan' },
-  { word: 'UYKU', hint: 'Kedinin en sevdigi aktivite' },
-  { word: 'OYUN', hint: 'Kedi bununla eglenir' },
-  // 5 harfli (orta)
-  { word: 'MIYAV', hint: 'Kedinin sesi' },
-  { word: 'BALIK', hint: 'Kedinin en sevdigi yemek' },
-  { word: 'YUMAK', hint: 'Kedinin oyuncagi' },
-  { word: 'KULAK', hint: 'Kedinin duyma organi' },
-  { word: 'SEKER', hint: 'Tatli bir sey' },
-  { word: 'TEKIR', hint: 'Bir kedi turu' },
-  { word: 'PAMUK', hint: 'Yumusak ve beyaz' },
-  { word: 'DUMAN', hint: 'Gri renkte' },
-  { word: 'BULUT', hint: 'Gokyuzundeki beyaz' },
-  // 6 harfli (zor)
-  { word: 'PENCE', hint: 'Kedinin tirnaklari' },
-  { word: 'FINDIK', hint: 'Kucuk ve kahverengi' },
-  { word: 'KUYRUK', hint: 'Kedinin arkasindaki' },
-];
+
 
 export default class WordMiniGame extends Phaser.Scene {
   constructor() { super({ key: 'WordMiniGame' }); }
@@ -48,45 +31,46 @@ export default class WordMiniGame extends Phaser.Scene {
   }
 
   create() {
-    const W = 480, H = 360;
+    const W = WIDTH, H = HEIGHT;
     this.add.rectangle(0, 0, W, H, 0x1a1a2e).setOrigin(0, 0);
 
     // Çıkış butonu
     this.add.text(14, 14, '[X]', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#e63946',
+      fontFamily: FONT, fontSize: '11px', fill: '#e63946',
       backgroundColor: 'rgba(0,0,0,0.5)', padding: { x: 4, y: 3 },
     }).setInteractive({ useHandCursor: true }).setDepth(200)
       .on('pointerover', function() { this.setStyle({ fill: '#ff6666' }); })
       .on('pointerout',  function() { this.setStyle({ fill: '#e63946' }); })
       .on('pointerdown', () => { this._onComplete(0); this.scene.stop('WordMiniGame'); });
 
-    this.add.text(W / 2, 18, 'KELIME BULMACA!', {
-      fontFamily: '"Press Start 2P"', fontSize: '10px', fill: '#ffd166',
+    this.add.text(W / 2, 18, t('game.word.title'), {
+      fontFamily: FONT, fontSize: '13px', fill: '#ffd166',
     }).setOrigin(0.5);
 
-    this._scoreTxt = this.add.text(50, 14, 'PUAN: 0', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#2a9d8f',
+    this._scoreTxt = this.add.text(50, 14, t('mini.score', { n: 0 }), {
+      fontFamily: FONT, fontSize: '11px', fill: '#2a9d8f',
     });
-    this._timeTxt = this.add.text(W - 20, 14, 'SURE: 45', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#e63946',
+    this._timeTxt = this.add.text(W - 20, 14, t('mini.time', { n: 45 }), {
+      fontFamily: FONT, fontSize: '11px', fill: '#e63946',
     }).setOrigin(1, 0);
-    this._roundTxt = this.add.text(W / 2, 36, 'TUR: 1/5', {
-      fontFamily: '"Press Start 2P"', fontSize: '7px', fill: '#888',
+    this._roundTxt = this.add.text(W / 2, 36, t('mini.round', { a: 1, b: 5 }), {
+      fontFamily: FONT, fontSize: '10px', fill: '#888',
     }).setOrigin(0.5);
 
     // İpucu
-    this._hintTxt = this.add.text(W / 2, 120, '', {
-      fontFamily: '"Press Start 2P"', fontSize: '6px', fill: '#457b9d',
+    this._hintTxt = this.add.text(W / 2, 190, '', {
+      wordWrap: { width: 320 }, align: 'center',
+      fontFamily: FONT, fontSize: '10px', fill: '#457b9d',
     }).setOrigin(0.5);
 
     // Sonuç mesajı
-    this._resultTxt = this.add.text(W / 2, 150, '', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#2a9d8f',
+    this._resultTxt = this.add.text(W / 2, 235, '', {
+      fontFamily: FONT, fontSize: '11px', fill: '#2a9d8f',
     }).setOrigin(0.5);
 
     // Geri al butonu
-    this._undoBtn = this.add.text(W / 2, 260, '[ <- GERI ]', {
-      fontFamily: '"Press Start 2P"', fontSize: '7px', fill: '#e63946',
+    this._undoBtn = this.add.text(W / 2, 380, t('mini.undo'), {
+      fontFamily: FONT, fontSize: '10px', fill: '#e63946',
       backgroundColor: '#1e1e3a', padding: { x: 10, y: 6 },
     }).setOrigin(0.5).setInteractive({ useHandCursor: true });
     this._undoBtn.on('pointerover', () => this._undoBtn.setStyle({ fill: '#ff6666' }));
@@ -101,8 +85,8 @@ export default class WordMiniGame extends Phaser.Scene {
       loop: true,
     });
 
-    this.add.text(W / 2, H - 14, 'HARFLERE TIKLAYARAK KELIMEYI BUL!', {
-      fontFamily: '"Press Start 2P"', fontSize: '5px', fill: '#555',
+    this.add.text(W / 2, H - 14, t('game.word.hint'), {
+      fontFamily: FONT, fontSize: '9px', fill: '#555',
     }).setOrigin(0.5);
 
     // İlk kelimeyi başlat
@@ -110,15 +94,7 @@ export default class WordMiniGame extends Phaser.Scene {
   }
 
   _getWordForRound() {
-    let pool;
-    if (this._round <= 2) {
-      pool = WORD_DATA.filter(w => w.word.length <= 4);
-    } else if (this._round <= 4) {
-      pool = WORD_DATA.filter(w => w.word.length === 5);
-    } else {
-      pool = WORD_DATA.filter(w => w.word.length >= 6);
-    }
-    // Kullanılmamış kelimelerden seç
+    const pool = wordPool(wordsFor(getLanguage()), this._round);
     const available = pool.filter(w => !this._usedWords.includes(w.word));
     if (available.length === 0) return pool[Phaser.Math.Between(0, pool.length - 1)];
     return available[Phaser.Math.Between(0, available.length - 1)];
@@ -126,7 +102,7 @@ export default class WordMiniGame extends Phaser.Scene {
 
   _startWord() {
     this._round++;
-    this._roundTxt.setText(`TUR: ${this._round}/${this._totalRounds}`);
+    this._roundTxt.setText(t('mini.round', { a: this._round, b: this._totalRounds }));
     this._resultTxt.setText('');
 
     // Kelime seç
@@ -143,25 +119,25 @@ export default class WordMiniGame extends Phaser.Scene {
     this._letterButtons = [];
 
     // İpucu
-    this._hintTxt.setText('Ipucu: ' + this._currentHint);
+    this._hintTxt.setText(t('word.hint', { h: this._currentHint }));
 
-    const W = 480;
+    const W = WIDTH;
     const word = this._currentWord;
     const len = word.length;
 
     // Boş kutular (üstte)
-    const slotW = 32, slotGap = 8;
+    const slotW = 32, slotGap = 6;
     const slotsTotal = len * slotW + (len - 1) * slotGap;
     const slotStartX = (W - slotsTotal) / 2 + slotW / 2;
 
     for (let i = 0; i < len; i++) {
       const sx = slotStartX + i * (slotW + slotGap);
-      const sy = 80;
+      const sy = 130;
       this.add.rectangle(sx, sy, slotW, slotW, 0x2d2d44)
         .setStrokeStyle(2, 0x457b9d);
 
       const slotTxt = this.add.text(sx, sy, '', {
-        fontFamily: '"Press Start 2P"', fontSize: '12px', fill: '#ffffff',
+        fontFamily: FONT, fontSize: '15px', fill: '#ffffff',
       }).setOrigin(0.5);
       this._slotTexts.push(slotTxt);
     }
@@ -170,20 +146,20 @@ export default class WordMiniGame extends Phaser.Scene {
     const shuffled = Phaser.Utils.Array.Shuffle([...word]);
 
     // Harf butonları (altta)
-    const btnW = 36, btnGap = 8;
+    const btnW = 36, btnGap = 6;
     const btnsTotal = len * btnW + (len - 1) * btnGap;
     const btnStartX = (W - btnsTotal) / 2 + btnW / 2;
 
     shuffled.forEach((letter, i) => {
       const bx = btnStartX + i * (btnW + btnGap);
-      const by = 200;
+      const by = 300;
 
       const bg = this.add.rectangle(bx, by, btnW, btnW, 0x1e1e3a)
         .setStrokeStyle(2, 0xf4a261)
         .setInteractive({ useHandCursor: true });
 
       const txt = this.add.text(bx, by, letter, {
-        fontFamily: '"Press Start 2P"', fontSize: '12px', fill: '#f4a261',
+        fontFamily: FONT, fontSize: '15px', fill: '#f4a261',
       }).setOrigin(0.5);
 
       const btnObj = { bg, txt, letter, index: i, used: false };
@@ -242,9 +218,9 @@ export default class WordMiniGame extends Phaser.Scene {
     if (entered === this._currentWord) {
       // Doğru!
       this._score += 2;
-      this._scoreTxt.setText('PUAN: ' + this._score);
+      this._scoreTxt.setText(t('mini.score', { n: this._score }));
       soundManager.playScore();
-      this._resultTxt.setText('DOGRU!').setStyle({ fill: '#2a9d8f' });
+      this._resultTxt.setText(t('word.right')).setStyle({ fill: '#2a9d8f' });
 
       // Kutulara yeşil efekt
       this._slotTexts.forEach(s => s.setStyle({ fill: '#2a9d8f' }));
@@ -254,7 +230,7 @@ export default class WordMiniGame extends Phaser.Scene {
         if (this._round >= this._totalRounds) {
           // Tüm kelimeleri bildi — bonus
           this._score += 3;
-          this._scoreTxt.setText('PUAN: ' + this._score);
+          this._scoreTxt.setText(t('mini.score', { n: this._score }));
           this._endGame();
         } else {
           this._startWord();
@@ -263,7 +239,7 @@ export default class WordMiniGame extends Phaser.Scene {
     } else {
       // Yanlış!
       soundManager.playBounce();
-      this._resultTxt.setText('YANLIS! Tekrar dene.').setStyle({ fill: '#e63946' });
+      this._resultTxt.setText(t('word.wrong')).setStyle({ fill: '#e63946' });
 
       // Kutulara kırmızı flash
       this._slotTexts.forEach(s => s.setStyle({ fill: '#e63946' }));
@@ -285,7 +261,7 @@ export default class WordMiniGame extends Phaser.Scene {
 
   _countdown() {
     this._timeLeft--;
-    this._timeTxt.setText('SURE: ' + this._timeLeft);
+    this._timeTxt.setText(t('mini.time', { n: this._timeLeft }));
     if (this._timeLeft <= 0) this._endGame();
   }
 
@@ -295,20 +271,20 @@ export default class WordMiniGame extends Phaser.Scene {
     soundManager.playGameOver();
     this.time.removeAllEvents();
 
-    const W = 480, H = 360;
+    const W = WIDTH, H = HEIGHT;
     this.add.rectangle(W / 2, H / 2, 320, 160, 0x0f0f1e, 0.95).setOrigin(0.5).setDepth(100);
-    this.add.text(W / 2, H / 2 - 50, 'OYUN BITTI!', {
-      fontFamily: '"Press Start 2P"', fontSize: '12px', fill: '#ffd166',
+    this.add.text(W / 2, H / 2 - 50, t('mini.over'), {
+      fontFamily: FONT, fontSize: '15px', fill: '#ffd166',
     }).setOrigin(0.5).setDepth(100);
-    this.add.text(W / 2, H / 2 - 10, `PUAN: ${this._score}`, {
-      fontFamily: '"Press Start 2P"', fontSize: '10px', fill: '#2a9d8f',
+    this.add.text(W / 2, H / 2 - 10, t('mini.score', { n: this._score }), {
+      fontFamily: FONT, fontSize: '13px', fill: '#2a9d8f',
     }).setOrigin(0.5).setDepth(100);
     const bonus = Math.min(this._score * 3, 30);
-    this.add.text(W / 2, H / 2 + 20, `+${bonus} MUTLULUK`, {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#e63946',
+    this.add.text(W / 2, H / 2 + 20, t('mini.bonus', { n: bonus }), {
+      fontFamily: FONT, fontSize: '11px', fill: '#e63946',
     }).setOrigin(0.5).setDepth(100);
-    const btn = this.add.text(W / 2, H / 2 + 55, '[ DEVAM ]', {
-      fontFamily: '"Press Start 2P"', fontSize: '9px', fill: '#ffffff',
+    const btn = this.add.text(W / 2, H / 2 + 55, t('mini.continue'), {
+      fontFamily: FONT, fontSize: '12px', fill: '#ffffff',
       backgroundColor: '#457b9d', padding: { x: 12, y: 8 },
     }).setOrigin(0.5).setInteractive({ useHandCursor: true }).setDepth(100);
     btn.on('pointerover', () => btn.setStyle({ fill: '#ffd166' }));

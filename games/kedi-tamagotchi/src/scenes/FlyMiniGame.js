@@ -1,4 +1,7 @@
 import { soundManager } from '../audio/SoundManager.js';
+import { WIDTH, HEIGHT } from '../art/layout.js';
+import { t, getLanguage } from '../i18n/index.js';
+import { FONT } from '../ui/theme.js';
 
 /**
  * FlyMiniGame — Sinek Yakalama
@@ -18,7 +21,7 @@ export default class FlyMiniGame extends Phaser.Scene {
   }
 
   create() {
-    const W = 480, H = 360;
+    const W = WIDTH, H = HEIGHT;
     this.add.rectangle(0, 0, W, H, 0xd4c4a0).setOrigin(0, 0);
     // Duvar deseni
     for (let x = 0; x < W; x += 40) {
@@ -27,21 +30,21 @@ export default class FlyMiniGame extends Phaser.Scene {
       }
     }
 
-    this.add.text(W / 2, 18, 'SINEK YAKALAMA!', {
-      fontFamily: '"Press Start 2P"', fontSize: '10px', fill: '#222222',
+    this.add.text(W / 2, 18, t('game.fly.title'), {
+      fontFamily: FONT, fontSize: '13px', fill: '#222222',
     }).setOrigin(0.5);
     this.add.text(14, 14, '[X]', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#e63946',
+      fontFamily: FONT, fontSize: '11px', fill: '#e63946',
       backgroundColor: 'rgba(0,0,0,0.5)', padding: { x: 4, y: 3 },
     }).setInteractive({ useHandCursor: true }).setDepth(200)
       .on('pointerover', function() { this.setStyle({ fill: '#ff6666' }); })
       .on('pointerout',  function() { this.setStyle({ fill: '#e63946' }); })
       .on('pointerdown', () => { this._onComplete(0); this.scene.stop('FlyMiniGame'); });
-    this._scoreTxt = this.add.text(50, 14, 'PUAN: 0', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#2a9d8f',
+    this._scoreTxt = this.add.text(50, 14, t('mini.score', { n: 0 }), {
+      fontFamily: FONT, fontSize: '11px', fill: '#2a9d8f',
     });
-    this._timeTxt = this.add.text(W - 20, 14, 'SURE: 15', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#e63946',
+    this._timeTxt = this.add.text(W - 20, 14, t('mini.time', { n: 15 }), {
+      fontFamily: FONT, fontSize: '11px', fill: '#e63946',
     }).setOrigin(1, 0);
 
     // Sinek spawn
@@ -60,14 +63,14 @@ export default class FlyMiniGame extends Phaser.Scene {
       loop: true,
     });
 
-    this.add.text(W / 2, H - 14, 'SINEKLERE TIKLA! ARILARDAN KACIN!', {
-      fontFamily: '"Press Start 2P"', fontSize: '5px', fill: '#888',
+    this.add.text(W / 2, H - 14, t('game.fly.hint'), {
+      fontFamily: FONT, fontSize: '9px', fill: '#888',
     }).setOrigin(0.5);
   }
 
   _spawnInsect() {
     if (this._gameOver) return;
-    const W = 480, H = 360;
+    const W = WIDTH, H = HEIGHT;
     const isBee = Phaser.Math.Between(0, 4) === 0; // %20 arı
     const x = Phaser.Math.Between(30, W - 30);
     const y = Phaser.Math.Between(40, H - 50);
@@ -105,13 +108,13 @@ export default class FlyMiniGame extends Phaser.Scene {
       if (isBee) {
         // Arıya tıkladın — ceza!
         this._score = Math.max(0, this._score - 3);
-        this._scoreTxt.setText('PUAN: ' + this._score);
+        this._scoreTxt.setText(t('mini.score', { n: this._score }));
         soundManager.playWarning();
         this._ui_flash(insect.x, insect.y, 0xff0000);
       } else {
         // Sinek yakaladın
         this._score++;
-        this._scoreTxt.setText('PUAN: ' + this._score);
+        this._scoreTxt.setText(t('mini.score', { n: this._score }));
         soundManager.playScore();
         // Pençe efekti
         const paw = this.add.image(insect.x, insect.y, 'paw').setScale(2.5);
@@ -151,7 +154,7 @@ export default class FlyMiniGame extends Phaser.Scene {
 
   _countdown() {
     this._timeLeft--;
-    this._timeTxt.setText('SURE: ' + this._timeLeft);
+    this._timeTxt.setText(t('mini.time', { n: this._timeLeft }));
     if (this._timeLeft <= 0) this._endGame();
   }
 
@@ -161,20 +164,20 @@ export default class FlyMiniGame extends Phaser.Scene {
     this.time.removeAllEvents();
     this._insects.forEach(i => { if (i.gfx.active) i.gfx.destroy(); });
 
-    const W = 480, H = 360;
+    const W = WIDTH, H = HEIGHT;
     this.add.rectangle(W / 2, H / 2, 320, 160, 0x0f0f1e, 0.95).setOrigin(0.5);
-    this.add.text(W / 2, H / 2 - 50, 'OYUN BITTI!', {
-      fontFamily: '"Press Start 2P"', fontSize: '12px', fill: '#ffd166',
+    this.add.text(W / 2, H / 2 - 50, t('mini.over'), {
+      fontFamily: FONT, fontSize: '15px', fill: '#ffd166',
     }).setOrigin(0.5);
-    this.add.text(W / 2, H / 2 - 10, `PUAN: ${this._score}`, {
-      fontFamily: '"Press Start 2P"', fontSize: '10px', fill: '#2a9d8f',
+    this.add.text(W / 2, H / 2 - 10, t('mini.score', { n: this._score }), {
+      fontFamily: FONT, fontSize: '13px', fill: '#2a9d8f',
     }).setOrigin(0.5);
     const bonus = Math.min(this._score * 3, 30);
-    this.add.text(W / 2, H / 2 + 20, `+${bonus} MUTLULUK`, {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#e63946',
+    this.add.text(W / 2, H / 2 + 20, t('mini.bonus', { n: bonus }), {
+      fontFamily: FONT, fontSize: '11px', fill: '#e63946',
     }).setOrigin(0.5);
-    const btn = this.add.text(W / 2, H / 2 + 55, '[ DEVAM ]', {
-      fontFamily: '"Press Start 2P"', fontSize: '9px', fill: '#ffffff',
+    const btn = this.add.text(W / 2, H / 2 + 55, t('mini.continue'), {
+      fontFamily: FONT, fontSize: '12px', fill: '#ffffff',
       backgroundColor: '#457b9d', padding: { x: 12, y: 8 },
     }).setOrigin(0.5).setInteractive({ useHandCursor: true });
     btn.on('pointerover', () => btn.setStyle({ fill: '#ffd166' }));

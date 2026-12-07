@@ -1,4 +1,7 @@
 import { soundManager } from '../audio/SoundManager.js';
+import { WIDTH, HEIGHT } from '../art/layout.js';
+import { t, getLanguage } from '../i18n/index.js';
+import { FONT } from '../ui/theme.js';
 
 /**
  * LootMiniGame — Kutu Aç (Mystery Box)
@@ -7,11 +10,11 @@ import { soundManager } from '../audio/SoundManager.js';
  * 5 tur.
  */
 const PRIZES = [
-  { name: 'Altin Balik', points: 5, sprite: 'dream_fish', scale: 2, color: '#ffd166' },
-  { name: 'Kalp',        points: 3, sprite: 'heart',      scale: 3, color: '#e63946' },
-  { name: 'Yumak',       points: 2, sprite: 'ball',       scale: 2, color: '#f4a261' },
-  { name: 'Fare',        points: 1, sprite: 'mouse_sprite', scale: 2, color: '#888888' },
-  { name: 'BOMBA!',      points: -3, sprite: 'bomb',      scale: 2, color: '#ff2222' },
+  { nameKey: 'loot.fish', points: 5, sprite: 'dream_fish', scale: 2, color: '#ffd166' },
+  { nameKey: 'loot.heart', points: 3, sprite: 'heart',      scale: 3, color: '#e63946' },
+  { nameKey: 'loot.yarn', points: 2, sprite: 'ball',       scale: 2, color: '#f4a261' },
+  { nameKey: 'loot.mouse', points: 1, sprite: 'mouse_sprite', scale: 2, color: '#888888' },
+  { nameKey: 'loot.bomb', points: -3, sprite: 'bomb',      scale: 2, color: '#ff2222' },
 ];
 
 export default class LootMiniGame extends Phaser.Scene {
@@ -27,7 +30,7 @@ export default class LootMiniGame extends Phaser.Scene {
   }
 
   create() {
-    const W = 480, H = 360;
+    const W = WIDTH, H = HEIGHT;
     this.add.rectangle(0, 0, W, H, 0x1a1a2e).setOrigin(0, 0);
 
     // Dekoratif yıldızlar
@@ -43,30 +46,30 @@ export default class LootMiniGame extends Phaser.Scene {
       });
     }
 
-    this.add.text(W / 2, 18, 'KUTU AC!', {
-      fontFamily: '"Press Start 2P"', fontSize: '12px', fill: '#ffd166',
+    this.add.text(W / 2, 18, t('game.loot.title'), {
+      fontFamily: FONT, fontSize: '15px', fill: '#ffd166',
     }).setOrigin(0.5);
 
     this.add.text(14, 14, '[X]', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#e63946',
+      fontFamily: FONT, fontSize: '11px', fill: '#e63946',
       backgroundColor: 'rgba(0,0,0,0.5)', padding: { x: 4, y: 3 },
     }).setInteractive({ useHandCursor: true }).setDepth(200)
       .on('pointerover', function() { this.setStyle({ fill: '#ff6666' }); })
       .on('pointerout',  function() { this.setStyle({ fill: '#e63946' }); })
       .on('pointerdown', () => { this._onComplete(0); this.scene.stop('LootMiniGame'); });
-    this._scoreTxt = this.add.text(50, 14, 'PUAN: 0', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#2a9d8f',
+    this._scoreTxt = this.add.text(50, 14, t('mini.score', { n: 0 }), {
+      fontFamily: FONT, fontSize: '11px', fill: '#2a9d8f',
     });
-    this._roundTxt = this.add.text(W - 20, 14, 'TUR: 1/5', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#e63946',
+    this._roundTxt = this.add.text(W - 20, 14, t('mini.round', { a: 1, b: 5 }), {
+      fontFamily: FONT, fontSize: '11px', fill: '#e63946',
     }).setOrigin(1, 0);
 
     this._msgTxt = this.add.text(W / 2, H - 50, '', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#ffffff',
+      fontFamily: FONT, fontSize: '11px', fill: '#ffffff',
     }).setOrigin(0.5);
 
-    this.add.text(W / 2, H - 14, 'BIR KUTU SEC!', {
-      fontFamily: '"Press Start 2P"', fontSize: '6px', fill: '#888',
+    this.add.text(W / 2, H - 14, t('game.loot.hint'), {
+      fontFamily: FONT, fontSize: '10px', fill: '#888',
     }).setOrigin(0.5);
 
     this._boxes = [];
@@ -75,7 +78,7 @@ export default class LootMiniGame extends Phaser.Scene {
 
   _startRound() {
     this._round++;
-    this._roundTxt.setText(`TUR: ${this._round}/${this._totalRounds}`);
+    this._roundTxt.setText(t('mini.round', { a: this._round, b: this._totalRounds }));
     this._msgTxt.setText('');
     this._choosing = true;
 
@@ -86,10 +89,10 @@ export default class LootMiniGame extends Phaser.Scene {
     });
     this._boxes = [];
 
-    const W = 480, H = 360;
+    const W = WIDTH, H = HEIGHT;
     const boxColors = [0xe63946, 0x457b9d, 0x2a9d8f];
-    const boxX = [120, 240, 360];
-    const boxY = 160;
+    const boxX = [60, 180, 300];
+    const boxY = 230;
 
     // Her kutunun ödülünü belirle
     const roundPrizes = [];
@@ -112,7 +115,7 @@ export default class LootMiniGame extends Phaser.Scene {
         .setInteractive({ useHandCursor: true });
 
       const label = this.add.text(bx, boxY + 55, '?', {
-        fontFamily: '"Press Start 2P"', fontSize: '16px', fill: '#ffd166',
+        fontFamily: FONT, fontSize: '16px', fill: '#ffd166',
       }).setOrigin(0.5);
 
       const box = { gfx, label, prize: roundPrizes[i], index: i };
@@ -131,13 +134,13 @@ export default class LootMiniGame extends Phaser.Scene {
 
     // İpucu göster (bazı turlarda)
     if (showHint) {
-      this._msgTxt.setText('Dikkat! Odul gosteriliyor...');
+      this._msgTxt.setText(t('loot.watch'));
       this._boxes.forEach(b => {
         b.label.setText(b.prize.points > 0 ? '★' : '💣');
       });
       this.time.delayedCall(1200, () => {
         this._boxes.forEach(b => b.label.setText('?'));
-        this._msgTxt.setText('SEC!');
+        this._msgTxt.setText(t('loot.pick'));
       });
     }
   }
@@ -146,7 +149,7 @@ export default class LootMiniGame extends Phaser.Scene {
     this._choosing = false;
     soundManager.playClick();
 
-    const W = 480;
+    const W = WIDTH;
     const prize = box.prize;
 
     // Kutu açılma animasyonu
@@ -184,19 +187,19 @@ export default class LootMiniGame extends Phaser.Scene {
         ease: 'Back.easeOut',
       });
 
-      box.label.setText(prize.name);
-      box.label.setStyle({ fill: prize.color, fontSize: '7px' });
+      box.label.setText(t(prize.nameKey));
+      box.label.setStyle({ fill: prize.color, fontSize: '10px' });
 
       // Puan güncelle
       this._score = Math.max(0, this._score + prize.points);
-      this._scoreTxt.setText('PUAN: ' + this._score);
+      this._scoreTxt.setText(t('mini.score', { n: this._score }));
 
       if (prize.points > 0) {
         soundManager.playScore();
-        this._msgTxt.setText(`+${prize.points} PUAN!`).setStyle({ fill: '#2a9d8f' });
+        this._msgTxt.setText(t('loot.plus', { n: prize.points })).setStyle({ fill: '#2a9d8f' });
       } else {
         soundManager.playWarning();
-        this._msgTxt.setText(`${prize.points} PUAN!`).setStyle({ fill: '#e63946' });
+        this._msgTxt.setText(t('loot.minus', { n: prize.points })).setStyle({ fill: '#e63946' });
         this.cameras.main.shake(200, 0.015);
       }
 
@@ -222,20 +225,20 @@ export default class LootMiniGame extends Phaser.Scene {
       if (b.label && b.label.active) b.label.destroy();
     });
 
-    const W = 480, H = 360;
+    const W = WIDTH, H = HEIGHT;
     this.add.rectangle(W / 2, H / 2, 320, 160, 0x0f0f1e, 0.95).setOrigin(0.5);
-    this.add.text(W / 2, H / 2 - 50, 'OYUN BITTI!', {
-      fontFamily: '"Press Start 2P"', fontSize: '12px', fill: '#ffd166',
+    this.add.text(W / 2, H / 2 - 50, t('mini.over'), {
+      fontFamily: FONT, fontSize: '15px', fill: '#ffd166',
     }).setOrigin(0.5);
-    this.add.text(W / 2, H / 2 - 10, `PUAN: ${this._score}`, {
-      fontFamily: '"Press Start 2P"', fontSize: '10px', fill: '#2a9d8f',
+    this.add.text(W / 2, H / 2 - 10, t('mini.score', { n: this._score }), {
+      fontFamily: FONT, fontSize: '13px', fill: '#2a9d8f',
     }).setOrigin(0.5);
     const bonus = Math.min(this._score * 3, 30);
-    this.add.text(W / 2, H / 2 + 20, `+${bonus} MUTLULUK`, {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#e63946',
+    this.add.text(W / 2, H / 2 + 20, t('mini.bonus', { n: bonus }), {
+      fontFamily: FONT, fontSize: '11px', fill: '#e63946',
     }).setOrigin(0.5);
-    const btn = this.add.text(W / 2, H / 2 + 55, '[ DEVAM ]', {
-      fontFamily: '"Press Start 2P"', fontSize: '9px', fill: '#ffffff',
+    const btn = this.add.text(W / 2, H / 2 + 55, t('mini.continue'), {
+      fontFamily: FONT, fontSize: '12px', fill: '#ffffff',
       backgroundColor: '#457b9d', padding: { x: 12, y: 8 },
     }).setOrigin(0.5).setInteractive({ useHandCursor: true });
     btn.on('pointerover', () => btn.setStyle({ fill: '#ffd166' }));

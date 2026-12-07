@@ -1,4 +1,7 @@
 import { soundManager } from '../audio/SoundManager.js';
+import { WIDTH, HEIGHT } from '../art/layout.js';
+import { t, getLanguage } from '../i18n/index.js';
+import { FONT } from '../ui/theme.js';
 
 /**
  * MemoryMiniGame — Hafıza Kartı Eşleştirme
@@ -20,35 +23,35 @@ export default class MemoryMiniGame extends Phaser.Scene {
   }
 
   create() {
-    const W = 480, H = 360;
+    const W = WIDTH, H = HEIGHT;
     this.add.rectangle(0, 0, W, H, 0x1a1a3e).setOrigin(0, 0);
 
-    this.add.text(W / 2, 18, 'HAFIZA KARTI!', {
-      fontFamily: '"Press Start 2P"', fontSize: '10px', fill: '#ffd166'
+    this.add.text(W / 2, 18, t('game.memory.title'), {
+      fontFamily: FONT, fontSize: '13px', fill: '#ffd166'
     }).setOrigin(0.5);
 
     this.add.text(14, 14, '[X]', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#e63946',
+      fontFamily: FONT, fontSize: '11px', fill: '#e63946',
       backgroundColor: 'rgba(0,0,0,0.5)', padding: { x: 4, y: 3 },
     }).setInteractive({ useHandCursor: true }).setDepth(200)
       .on('pointerover', function() { this.setStyle({ fill: '#ff6666' }); })
       .on('pointerout',  function() { this.setStyle({ fill: '#e63946' }); })
       .on('pointerdown', () => { this._onComplete(0); this.scene.stop('MemoryMiniGame'); });
-    this._scoreTxt = this.add.text(50, 14, 'PUAN: 0', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#2a9d8f'
+    this._scoreTxt = this.add.text(50, 14, t('mini.score', { n: 0 }), {
+      fontFamily: FONT, fontSize: '11px', fill: '#2a9d8f'
     });
-    this._timeTxt = this.add.text(W - 20, 14, 'SURE: 30', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#e63946'
+    this._timeTxt = this.add.text(W - 20, 14, t('mini.time', { n: 30 }), {
+      fontFamily: FONT, fontSize: '11px', fill: '#e63946'
     }).setOrigin(1, 0);
 
     // Kart grid oluştur — 4 sütun x 3 satır = 12 kart = 6 çift
-    const COLS = 4, ROWS = 3;
-    const CARD_W = 56, CARD_H = 72;
-    const GAP_X = 16, GAP_Y = 12;
+    const COLS = 3, ROWS = 4;
+    const CARD_W = 62, CARD_H = 83;
+    const GAP_X = 14, GAP_Y = 12;
     const totalW = COLS * CARD_W + (COLS - 1) * GAP_X;
     const totalH = ROWS * CARD_H + (ROWS - 1) * GAP_Y;
     const startX = (W - totalW) / 2 + CARD_W / 2;
-    const startY = 55 + CARD_H / 2;
+    const startY = 68 + CARD_H / 2;
 
     // 6 çift oluştur ve karıştır
     const iconIds = [];
@@ -64,12 +67,12 @@ export default class MemoryMiniGame extends Phaser.Scene {
 
         // Kart arka yüz
         const back = this.add.image(cx, cy, 'card_back')
-          .setScale(2.3)
+          .setScale(2.6)
           .setInteractive({ useHandCursor: true });
 
         // Kart ön yüz (gizli)
         const front = this.add.image(cx, cy, 'card_icons', iconId)
-          .setScale(2.3)
+          .setScale(2.6)
           .setVisible(false);
 
         const card = { back, front, iconId, flipped: false, matched: false, cx, cy };
@@ -89,8 +92,8 @@ export default class MemoryMiniGame extends Phaser.Scene {
       loop: true,
     });
 
-    this.add.text(W / 2, H - 16, 'KARTLARI CEVIR, ESLERINI BUL', {
-      fontFamily: '"Press Start 2P"', fontSize: '5px', fill: '#888'
+    this.add.text(W / 2, H - 16, t('game.memory.hint'), {
+      fontFamily: FONT, fontSize: '9px', fill: '#888'
     }).setOrigin(0.5);
   }
 
@@ -119,7 +122,7 @@ export default class MemoryMiniGame extends Phaser.Scene {
       b.matched = true;
       this._matched++;
       this._score++;
-      this._scoreTxt.setText('PUAN: ' + this._score);
+      this._scoreTxt.setText(t('mini.score', { n: this._score }));
       soundManager.playScore();
 
       // Kalp efekti
@@ -171,7 +174,7 @@ export default class MemoryMiniGame extends Phaser.Scene {
 
   _countdown() {
     this._timeLeft--;
-    this._timeTxt.setText('SURE: ' + this._timeLeft);
+    this._timeTxt.setText(t('mini.time', { n: this._timeLeft }));
     if (this._timeLeft <= 0) this._endGame();
   }
 
@@ -181,22 +184,22 @@ export default class MemoryMiniGame extends Phaser.Scene {
     soundManager.playGameOver();
     this.time.removeAllEvents();
 
-    const W = 480, H = 360;
+    const W = WIDTH, H = HEIGHT;
     this.add.rectangle(W / 2, H / 2, 320, 160, 0x0f0f1e, 0.95).setOrigin(0.5);
-    this.add.text(W / 2, H / 2 - 50, this._matched >= 6 ? 'TEBRIKLER!' : 'SURE BITTI!', {
-      fontFamily: '"Press Start 2P"', fontSize: '12px', fill: '#ffd166'
+    this.add.text(W / 2, H / 2 - 50, this._matched >= 6 ? t('mini.congrats') : t('mini.timeUp'), {
+      fontFamily: FONT, fontSize: '15px', fill: '#ffd166'
     }).setOrigin(0.5);
-    this.add.text(W / 2, H / 2 - 10, `PUAN: ${this._score}`, {
-      fontFamily: '"Press Start 2P"', fontSize: '10px', fill: '#2a9d8f'
+    this.add.text(W / 2, H / 2 - 10, t('mini.score', { n: this._score }), {
+      fontFamily: FONT, fontSize: '13px', fill: '#2a9d8f'
     }).setOrigin(0.5);
 
     const bonus = Math.min(this._score * 3, 30);
-    this.add.text(W / 2, H / 2 + 20, `+${bonus} MUTLULUK`, {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#e63946'
+    this.add.text(W / 2, H / 2 + 20, t('mini.bonus', { n: bonus }), {
+      fontFamily: FONT, fontSize: '11px', fill: '#e63946'
     }).setOrigin(0.5);
 
-    const btn = this.add.text(W / 2, H / 2 + 55, '[ DEVAM ]', {
-      fontFamily: '"Press Start 2P"', fontSize: '9px', fill: '#ffffff',
+    const btn = this.add.text(W / 2, H / 2 + 55, t('mini.continue'), {
+      fontFamily: FONT, fontSize: '12px', fill: '#ffffff',
       backgroundColor: '#457b9d', padding: { x: 12, y: 8 },
     }).setOrigin(0.5).setInteractive({ useHandCursor: true });
     btn.on('pointerover', () => btn.setStyle({ fill: '#ffd166' }));

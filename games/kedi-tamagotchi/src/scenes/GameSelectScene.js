@@ -1,140 +1,22 @@
 import { soundManager } from '../audio/SoundManager.js';
-
-/**
- * GameSelectScene — Oyun Seçme Ekranı + Instruction Panel
- * 8 mini oyun butonu, seçince açıklama ekranı, sonra başla.
- */
+import { WIDTH, HEIGHT } from '../art/layout.js';
+import { t } from '../i18n/index.js';
+import { COLORS, FONT } from '../ui/theme.js';
 
 const GAMES = [
-  {
-    key: 'FishMiniGame',
-    label: 'Balik Yakalama',
-    icon: '🐟',
-    desc: [
-      'Baliklar yukardan duser.',
-      'Kediyi saga sola hareket ettir.',
-      'Baliklari yakala!',
-    ],
-    controls: 'OK TUS / FARE',
-    time: '20 saniye',
-  },
-  {
-    key: 'MouseMiniGame',
-    label: 'Fare Yakalama',
-    icon: '🐭',
-    desc: [
-      'Deliklerden fareler cikar.',
-      'Farelere tiklayarak yakala!',
-      'Hizlari giderek artar.',
-    ],
-    controls: 'FARE TIKLAMA',
-    time: '15 saniye',
-  },
-  {
-    key: 'MemoryMiniGame',
-    label: 'Hafiza Karti',
-    icon: '🃏',
-    desc: [
-      'Kartlari tiklayarak cevir.',
-      'Ayni ikonu bul ve esle!',
-      '6 cifti bul, sure bitmeden.',
-      'Hizli bitirirsen bonus puan!',
-    ],
-    controls: 'FARE TIKLAMA',
-    time: '30 saniye',
-  },
-  {
-    key: 'YarnMiniGame',
-    label: 'Yumak Sarma',
-    icon: '🧵',
-    desc: [
-      'Ibre yumak etrafinda doner.',
-      'Yesil bolgede tikla = puan!',
-      'Yanlis zamanda = kacirirsin.',
-      'Zorluk giderek artar!',
-    ],
-    controls: 'TIKLA / SPACE',
-    time: '20 saniye',
-  },
-  {
-    key: 'TetrisMiniGame',
-    label: 'Kedi Tetris',
-    icon: '🧱',
-    desc: [
-      'Bloklar yukardan duser.',
-      'Saga sola hareket ettir.',
-      'Satir tamamla = puan!',
-      'Uste ulasirsa oyun biter.',
-    ],
-    controls: 'OK TUS / TIKLA',
-    time: 'Dolana kadar',
-  },
-  {
-    key: 'FlyMiniGame',
-    label: 'Sinek Yakalama',
-    icon: '🪰',
-    desc: [
-      'Sinekler etrafta ucar.',
-      'Tiklayarak yakala!',
-      'Arilara tiklamaktan kacin.',
-      'Ari = -3 puan!',
-    ],
-    controls: 'FARE TIKLAMA',
-    time: '15 saniye',
-  },
-  {
-    key: 'MilkMiniGame',
-    label: 'Sut Doldurma',
-    icon: '🥛',
-    desc: [
-      'Basili tut = sut akar.',
-      'Hedef cizgiye ulasinca birak!',
-      'Ne kadar yakinsan o kadar puan.',
-      'Tasirirsan 0 puan!',
-    ],
-    controls: 'BASILI TUT / BIRAK',
-    time: '5 tur',
-  },
-  {
-    key: 'LootMiniGame',
-    label: 'Kutu Ac',
-    icon: '🎁',
-    desc: [
-      '3 kutudan birini sec.',
-      'Altin balik, kalp, yumak veya...',
-      'BOMBA cikarsa puan kaybedersin!',
-      'Bazi turlarda ipucu verilir.',
-    ],
-    controls: 'FARE TIKLAMA',
-    time: '5 tur',
-  },
-  {
-    key: 'BirdMiniGame',
-    label: 'Kus Gozleme',
-    icon: '🐦',
-    desc: [
-      'Pencereden kuslar ucar.',
-      'Tiklayarak yakala!',
-      'Altin kus = 5 puan!',
-      'Buluta tiklarsan -1 puan.',
-    ],
-    controls: 'FARE TIKLAMA',
-    time: '20 saniye',
-  },
-  {
-    key: 'WordMiniGame',
-    label: 'Kelime Bulmaca',
-    icon: '📝',
-    desc: [
-      'Karisik harflerden kelime olustur.',
-      'Ipucularina dikkat et!',
-      'Her dogru kelime = 2 puan.',
-      '5 kelimeyi de bilirsen bonus!',
-    ],
-    controls: 'FARE TIKLAMA',
-    time: '45 saniye',
-  },
+  { id: 'fish', key: 'FishMiniGame', icon: 'fish', scale: 1.5 },
+  { id: 'mouse', key: 'MouseMiniGame', icon: 'mouse_sprite', scale: 2 },
+  { id: 'memory', key: 'MemoryMiniGame', icon: 'card_back', scale: 1.1 },
+  { id: 'yarn', key: 'YarnMiniGame', icon: 'ball', scale: 1.6 },
+  { id: 'tetris', key: 'TetrisMiniGame', icon: 'tb_red', scale: 3 },
+  { id: 'fly', key: 'FlyMiniGame', icon: 'fly_sprite', scale: 3 },
+  { id: 'milk', key: 'MilkMiniGame', icon: 'milk_glass', scale: 1 },
+  { id: 'loot', key: 'LootMiniGame', icon: 'loot_box', scale: 1.3 },
+  { id: 'bird', key: 'BirdMiniGame', icon: 'bird_brown', scale: 2.5 },
+  { id: 'word', key: 'WordMiniGame', icon: 'ic_word', scale: 1.5 },
 ];
+
+const descLines = (id) => [1, 2, 3, 4].map((i) => `game.${id}.d${i}`).filter((key) => t(key) !== key).map((key) => t(key));
 
 export default class GameSelectScene extends Phaser.Scene {
   constructor() { super({ key: 'GameSelectScene' }); }
@@ -142,198 +24,109 @@ export default class GameSelectScene extends Phaser.Scene {
   init(data) {
     this._onSelect = data.onSelect || (() => {});
     this._onCancel = data.onCancel || (() => {});
-    this._state = 'list'; // 'list' veya 'instruction'
   }
 
   create() {
-    const W = 480, H = 360;
-
-    // Arkaplan
-    this.add.rectangle(0, 0, W, H, 0x0f0f1e, 0.95).setOrigin(0, 0);
-
-    // ── LİSTE DURUMU ──────────────────────────────────────────────
+    this.add.rectangle(0, 0, WIDTH, HEIGHT, 0x0f0f1e, 0.97).setOrigin(0, 0);
     this._listGroup = this.add.group();
+    this._instrGroup = this.add.group();
 
-    // Başlık
-    this._listGroup.add(
-      this.add.text(W / 2, 24, 'OYUN SEC!', {
-        fontFamily: '"Press Start 2P"', fontSize: '14px', fill: '#f4a261',
-      }).setOrigin(0.5)
-    );
+    this._listGroup.add(this.add.text(WIDTH / 2, 28, t('select.title'), {
+      fontFamily: FONT, fontSize: '20px', fontStyle: 'bold', color: COLORS.accentText,
+    }).setOrigin(0.5));
 
-    // 2 sütun x 5 satır grid (9 oyun)
-    const COLS = 2;
-    const BTN_W = 200, BTN_H = 42;
-    const GAP_X = 16, GAP_Y = 6;
-    const totalW = COLS * BTN_W + (COLS - 1) * GAP_X;
-    const startX = (W - totalW) / 2;
-    const startY = 55;
+    const cols = 2;
+    const btnW = 164;
+    const btnH = 70;
+    const gapX = 8;
+    const gapY = 6;
+    const startX = (WIDTH - (cols * btnW + gapX)) / 2;
+    const startY = 56;
 
     GAMES.forEach((game, idx) => {
-      const col = idx % COLS;
-      const row = Math.floor(idx / COLS);
-      const bx = startX + col * (BTN_W + GAP_X);
-      const by = startY + row * (BTN_H + GAP_Y);
-
-      const bg = this.add.rectangle(bx + BTN_W / 2, by + BTN_H / 2, BTN_W, BTN_H, 0x1e1e3a)
-        .setStrokeStyle(2, 0x457b9d)
-        .setInteractive({ useHandCursor: true });
-      this._listGroup.add(bg);
-
-      const label = this.add.text(bx + BTN_W / 2, by + BTN_H / 2, `${game.icon} ${game.label}`, {
-        fontFamily: '"Press Start 2P"', fontSize: '7px', fill: '#ffffff',
+      const bx = startX + (idx % cols) * (btnW + gapX);
+      const by = startY + Math.floor(idx / cols) * (btnH + gapY);
+      const bg = this.add.rectangle(bx + btnW / 2, by + btnH / 2, btnW, btnH, 0x1e1e3a)
+        .setStrokeStyle(2, COLORS.border).setInteractive({ useHandCursor: true });
+      const icon = this.add.image(bx + btnW / 2, by + 24, game.icon).setScale(game.scale);
+      const label = this.add.text(bx + btnW / 2, by + 54, t(`game.${game.id}.label`), {
+        fontFamily: FONT, fontSize: '12px', color: COLORS.text,
       }).setOrigin(0.5);
-      this._listGroup.add(label);
-
-      bg.on('pointerover', () => {
-        bg.setFillStyle(0x2d2d55);
-        bg.setStrokeStyle(2, 0xf4a261);
-        label.setStyle({ fill: '#f4a261' });
-      });
-      bg.on('pointerout', () => {
-        bg.setFillStyle(0x1e1e3a);
-        bg.setStrokeStyle(2, 0x457b9d);
-        label.setStyle({ fill: '#ffffff' });
-      });
+      this._listGroup.addMultiple([bg, icon, label]);
+      bg.on('pointerover', () => { bg.setFillStyle(0x2d2d55).setStrokeStyle(2, COLORS.accent); label.setColor(COLORS.accentText); });
+      bg.on('pointerout', () => { bg.setFillStyle(0x1e1e3a).setStrokeStyle(2, COLORS.border); label.setColor(COLORS.text); });
       bg.on('pointerdown', () => {
         soundManager.playClick();
         this._showInstruction(game);
       });
     });
 
-    // Geri butonu (listeden çık)
-    const backBtn = this.add.text(W / 2, H - 30, '[ GERI ]', {
-      fontFamily: '"Press Start 2P"', fontSize: '9px', fill: '#888',
-      backgroundColor: '#1e1e3a', padding: { x: 16, y: 8 },
+    const back = this.add.text(WIDTH / 2, HEIGHT - 26, t('mini.back'), {
+      fontFamily: FONT, fontSize: '14px', color: COLORS.muted,
+      backgroundColor: '#1e1e3a', padding: { x: 18, y: 8 },
     }).setOrigin(0.5).setInteractive({ useHandCursor: true });
-    this._listGroup.add(backBtn);
-
-    backBtn.on('pointerover', () => backBtn.setStyle({ fill: '#e63946' }));
-    backBtn.on('pointerout',  () => backBtn.setStyle({ fill: '#888' }));
-    backBtn.on('pointerdown', () => {
+    this._listGroup.add(back);
+    back.on('pointerover', () => back.setColor(COLORS.dangerText));
+    back.on('pointerout', () => back.setColor(COLORS.muted));
+    back.on('pointerdown', () => {
       soundManager.playClick();
       this._onCancel();
       this.scene.stop('GameSelectScene');
     });
-
-    // ── INSTRUCTION GRUBU (başta gizli) ───────────────────────────
-    this._instrGroup = this.add.group();
-    this._instrGroup.setVisible(false);
   }
 
-  // ── INSTRUCTION EKRANI ──────────────────────────────────────────
   _showInstruction(game) {
-    this._state = 'instruction';
-
-    // Listeyi gizle
-    this._listGroup.getChildren().forEach(c => c.setVisible(false));
-
-    // Eski instruction varsa temizle
+    this._listGroup.getChildren().forEach((c) => c.setVisible(false));
     this._instrGroup.clear(true, true);
-    this._instrGroup.setVisible(true);
+    const cx = WIDTH / 2;
+    const add = (obj) => { this._instrGroup.add(obj); return obj; };
 
-    const W = 480, H = 360;
+    add(this.add.rectangle(cx, HEIGHT / 2, 336, 440, 0x0f0f1e).setStrokeStyle(3, COLORS.accent));
+    add(this.add.image(cx, 82, game.icon).setScale(game.scale * 1.6));
+    add(this.add.text(cx, 122, t(`game.${game.id}.label`).toUpperCase(), {
+      fontFamily: FONT, fontSize: '17px', fontStyle: 'bold', color: COLORS.accentText,
+    }).setOrigin(0.5));
+    add(this.add.rectangle(cx, 142, 260, 2, COLORS.border));
+    add(this.add.text(cx, 160, t('select.how'), {
+      fontFamily: FONT, fontSize: '11px', color: '#457b9d',
+    }).setOrigin(0.5));
 
-    // Panel arkaplanı
-    this._instrGroup.add(
-      this.add.rectangle(W / 2, H / 2, 400, 300, 0x0f0f1e)
-        .setStrokeStyle(3, 0xf4a261)
-    );
-
-    // Oyun başlığı
-    this._instrGroup.add(
-      this.add.text(W / 2, 55, `${game.icon} ${game.label.toUpperCase()}`, {
-        fontFamily: '"Press Start 2P"', fontSize: '12px', fill: '#f4a261',
-      }).setOrigin(0.5)
-    );
-
-    // Ayırıcı çizgi
-    this._instrGroup.add(
-      this.add.rectangle(W / 2, 72, 250, 2, 0x457b9d)
-    );
-
-    // "Nasil Oynanir?" başlığı
-    this._instrGroup.add(
-      this.add.text(W / 2, 90, 'NASIL OYNANIR?', {
-        fontFamily: '"Press Start 2P"', fontSize: '7px', fill: '#457b9d',
-      }).setOrigin(0.5)
-    );
-
-    // Açıklama satırları
-    game.desc.forEach((line, i) => {
-      this._instrGroup.add(
-        this.add.text(W / 2, 112 + i * 18, line, {
-          fontFamily: '"Press Start 2P"', fontSize: '7px', fill: '#cccccc',
-        }).setOrigin(0.5)
-      );
+    const lines = descLines(game.id);
+    lines.forEach((line, i) => {
+      add(this.add.text(cx, 190 + i * 26, line, {
+        fontFamily: FONT, fontSize: '12px', color: '#cccccc', align: 'center', wordWrap: { width: 300 },
+      }).setOrigin(0.5));
     });
+    const infoY = 190 + lines.length * 26 + 14;
+    add(this.add.text(cx, infoY, t('select.controls', { v: t(`game.${game.id}.controls`) }), {
+      fontFamily: FONT, fontSize: '12px', color: '#2a9d8f', align: 'center', wordWrap: { width: 300 },
+    }).setOrigin(0.5));
+    add(this.add.text(cx, infoY + 22, t('select.duration', { v: t(`game.${game.id}.time`) }), {
+      fontFamily: FONT, fontSize: '12px', color: '#2a9d8f',
+    }).setOrigin(0.5));
 
-    const infoY = 112 + game.desc.length * 18 + 14;
-
-    // Kontrol bilgisi
-    this._instrGroup.add(
-      this.add.text(W / 2, infoY, `Kontrol: ${game.controls}`, {
-        fontFamily: '"Press Start 2P"', fontSize: '7px', fill: '#2a9d8f',
-      }).setOrigin(0.5)
-    );
-
-    // Süre bilgisi
-    this._instrGroup.add(
-      this.add.text(W / 2, infoY + 18, `Sure: ${game.time}`, {
-        fontFamily: '"Press Start 2P"', fontSize: '7px', fill: '#2a9d8f',
-      }).setOrigin(0.5)
-    );
-
-    // BAŞLA butonu
-    const startBtn = this.add.text(W / 2, H - 70, '[ BASLA! ]', {
-      fontFamily: '"Press Start 2P"', fontSize: '11px', fill: '#ffffff',
-      backgroundColor: '#e63946', padding: { x: 20, y: 10 },
-    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
-    this._instrGroup.add(startBtn);
-
-    // Pulse animasyonu
-    this.tweens.add({
-      targets: startBtn,
-      scaleX: 1.06,
-      scaleY: 1.06,
-      duration: 600,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut',
-    });
-
-    startBtn.on('pointerover', () => startBtn.setStyle({ fill: '#ffd166' }));
-    startBtn.on('pointerout',  () => startBtn.setStyle({ fill: '#ffffff' }));
-    startBtn.on('pointerdown', () => {
+    const start = add(this.add.text(cx, HEIGHT - 84, t('select.start'), {
+      fontFamily: FONT, fontSize: '18px', fontStyle: 'bold', color: '#ffffff',
+      backgroundColor: '#e63946', padding: { x: 24, y: 10 },
+    }).setOrigin(0.5).setInteractive({ useHandCursor: true }));
+    this.tweens.add({ targets: start, scaleX: 1.06, scaleY: 1.06, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    start.on('pointerover', () => start.setColor('#ffd166'));
+    start.on('pointerout', () => start.setColor('#ffffff'));
+    start.on('pointerdown', () => {
       soundManager.playClick();
-      soundManager.stopBGM();
-      soundManager.startGameBGM();
       this._onSelect(game.key);
       this.scene.stop('GameSelectScene');
     });
 
-    // GERİ butonu (listeye dön)
-    const backBtn = this.add.text(W / 2, H - 35, '[ GERI ]', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#888',
-    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
-    this._instrGroup.add(backBtn);
-
-    backBtn.on('pointerover', () => backBtn.setStyle({ fill: '#e63946' }));
-    backBtn.on('pointerout',  () => backBtn.setStyle({ fill: '#888' }));
-    backBtn.on('pointerdown', () => {
+    const back = add(this.add.text(cx, HEIGHT - 40, t('mini.back'), {
+      fontFamily: FONT, fontSize: '14px', color: COLORS.muted, padding: { x: 14, y: 8 },
+    }).setOrigin(0.5).setInteractive({ useHandCursor: true }));
+    back.on('pointerover', () => back.setColor(COLORS.dangerText));
+    back.on('pointerout', () => back.setColor(COLORS.muted));
+    back.on('pointerdown', () => {
       soundManager.playClick();
-      this._hideInstruction();
+      this._instrGroup.clear(true, true);
+      this._listGroup.getChildren().forEach((c) => c.setVisible(true));
     });
-  }
-
-  _hideInstruction() {
-    this._state = 'list';
-
-    // Instruction gizle
-    this._instrGroup.clear(true, true);
-    this._instrGroup.setVisible(false);
-
-    // Listeyi göster
-    this._listGroup.getChildren().forEach(c => c.setVisible(true));
   }
 }

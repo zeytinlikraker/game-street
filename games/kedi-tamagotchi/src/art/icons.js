@@ -45,6 +45,14 @@ const MAPS = {
     colors: { H: 0xf4a261 },
     rows: ['...HH...', '..H..H..', '...H....', '..HHH...', '.H...H..', 'HHHHHHH.', '........', '........'],
   },
+  ic_word: {
+    colors: { W: 0xf4a261 },
+    rows: ['..WWWW..', '.WW..WW.', 'WW....WW', 'WWWWWWWW', 'WW....WW', 'WW....WW', '........', '........'],
+  },
+  ic_sparkle: {
+    colors: { Y: 0xffd166, W: 0xffffff },
+    rows: ['...Y....', '...Y....', '.YYWYY..', '...Y....', '...Y....', '.....Y..', '....YYY.', '.....Y..'],
+  },
   ic_reset: {
     colors: { R: 0xf4a261 },
     rows: ['.RRRRR..', 'R.....R.', 'R....RRR', 'R.....R.', 'R.......', '.RRRRR..', '........', '........'],

@@ -1,171 +1,144 @@
 import { soundManager } from '../audio/SoundManager.js';
+import { WIDTH, HEIGHT } from '../art/layout.js';
+import { t, getLanguage } from '../i18n/index.js';
+import { namesFor, stepIndex } from '../systems/names.js';
+import { COLORS, FONT } from '../ui/theme.js';
 
-/**
- * IdCardScene — Kedi Kimlik Kartı
- * Ayrı scene olarak açılır, tüm oyun objelerinin üstünde görünür.
- */
+const SAVE_KEY = 'kedi_tamagotchi_save';
+const DAY_MS = 1000 * 60 * 60 * 24;
+
+const STAT_ROWS = [
+  { icon: 'ic_hunger', label: 'card.feeds', field: '_totalFeeds' },
+  { icon: 'ic_heart', label: 'card.pets', field: '_totalPets' },
+  { icon: 'ic_fun', label: 'card.games', field: '_totalGames' },
+  { icon: 'ic_drop', label: 'card.baths', field: '_totalBaths' },
+  { icon: 'ic_sparkle', label: 'card.cleans', field: '_totalCleans' },
+];
+
 export default class IdCardScene extends Phaser.Scene {
   constructor() { super({ key: 'IdCardScene' }); }
 
   init(data) {
-    this._catName    = data.catName    || 'Misir';
-    this._catColor   = data.catColor   || 'orange';
-    this._birthDate  = data.birthDate  || new Date().toISOString();
-    this._ageStage   = data.ageStage   || 'adult';
+    this._catName = data.catName || namesFor(getLanguage())[0];
+    this._catColor = data.catColor || 'orange';
+    this._birthDate = data.birthDate || new Date().toISOString();
+    this._ageStage = data.ageStage || 'adult';
     this._totalFeeds = data.totalFeeds || 0;
-    this._totalPets  = data.totalPets  || 0;
+    this._totalPets = data.totalPets || 0;
     this._totalGames = data.totalGames || 0;
     this._totalBaths = data.totalBaths || 0;
-    this._totalCleans= data.totalCleans|| 0;
+    this._totalCleans = data.totalCleans || 0;
   }
 
   create() {
-    const W = 480, H = 360;
-    const CX = W / 2, CY = H / 2;
-    const CARD_W = 340, CARD_H = 290;
+    const cx = WIDTH / 2;
+    const cy = HEIGHT / 2;
+    const cardW = 330;
+    const cardH = 456;
+    const top = cy - cardH / 2;
 
-    // Koyu overlay (arka plan — tıklayınca kapat)
-    const overlay = this.add.rectangle(CX, CY, W, H, 0x000000, 0.75)
-      .setInteractive();
-    overlay.on('pointerdown', () => this._close());
+    this.add.rectangle(cx, cy, WIDTH, HEIGHT, 0x000000, 0.75).setInteractive()
+      .on('pointerdown', () => this._close());
+    this.add.rectangle(cx, cy, cardW, cardH, 0x0f0f1e).setStrokeStyle(3, COLORS.accent).setInteractive();
 
-    // Kart arkaplanı
-    this.add.rectangle(CX, CY, CARD_W, CARD_H, 0x0f0f1e)
-      .setStrokeStyle(3, 0xf4a261);
-
-    // Başlık
-    this.add.text(CX, CY - CARD_H / 2 + 18, '🐱 KEDI KIMLIK KARTI', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#f4a261',
+    this.add.text(cx, top + 22, t('card.title'), {
+      fontFamily: FONT, fontSize: '14px', fontStyle: 'bold', color: COLORS.accentText,
     }).setOrigin(0.5);
+    this.add.rectangle(cx, top + 40, cardW - 24, 1, COLORS.border);
 
-    // Üst ayırıcı
-    this.add.rectangle(CX, CY - CARD_H / 2 + 32, CARD_W - 20, 1, 0x457b9d);
-
-    // Kedi sprite çerçevesi (arkada)
-    this.add.rectangle(CX - 100, CY - 30, 90, 100, 0x1e1e3a)
-      .setStrokeStyle(2, 0x457b9d);
-
-    // Kedi sprite (idle animasyonu)
-    const catSprite = this.add.sprite(CX - 100, CY - 30, 'cat_sheet', 0)
-      .setScale(2.5).setOrigin(0.5, 0.5);
-
-    // Animasyon tanımla (scene'e özel, çakışma olmasın)
-    if (!this.anims.exists('idcard_idle')) {
+    this.add.rectangle(cx, top + 92, 96, 96, 0x1e1e3a).setStrokeStyle(2, COLORS.border);
+    const cat = this.add.sprite(cx, top + 96, 'cat_sheet', 0).setScale(2.2);
+    if (this.anims.exists('idcard_idle')) this.anims.remove('idcard_idle');
+    {
       this.anims.create({
         key: 'idcard_idle',
         frames: [{ key: 'cat_sheet', frame: 0 }, { key: 'cat_sheet', frame: 1 }],
-        frameRate: 2,
-        repeat: -1,
+        frameRate: 2, repeat: -1,
       });
     }
-    catSprite.play('idcard_idle');
+    cat.play('idcard_idle');
 
-    // Bilgiler (sağ tarafta)
-    const infoX = CX + 10;
-    const infoStartY = CY - 90;
+    const rowX = cx - 140;
+    const valueX = cx - 40;
+    const rowsTop = top + 162;
     const lineH = 22;
-
-    // Renk label
-    const colorLabel = this._getColorLabel(this._catColor);
-
-    // Doğum tarihi ve yaş
     const birth = new Date(this._birthDate);
-    const now = new Date();
-    const diffDays = Math.floor((now - birth) / (1000 * 60 * 60 * 24));
-    const dateStr = `${birth.getDate().toString().padStart(2, '0')}.${(birth.getMonth() + 1).toString().padStart(2, '0')}.${birth.getFullYear()}`;
-    const ageStr = diffDays === 0 ? 'Bugun dogdu!' : diffDays === 1 ? '1 gunluk' : `${diffDays} gunluk`;
+    const days = Math.floor((Date.now() - birth) / DAY_MS);
+    const ageText = days <= 0 ? t('card.today') : days === 1 ? t('card.day') : t('card.days', { n: days });
+    const dateText = `${String(birth.getDate()).padStart(2, '0')}.${String(birth.getMonth() + 1).padStart(2, '0')}.${birth.getFullYear()}`;
 
-    const stageLabels = { kitten: 'Yavru', young: 'Genc', adult: 'Yetiskin' };
-    const stageLabel = stageLabels[this._ageStage] || 'Yetiskin';
-
-    const lines = [
-      { label: 'Isim:', value: this._catName, editable: true },
-      { label: 'Renk:', value: colorLabel },
-      { label: 'Asama:', value: stageLabel },
-      { label: 'Dogum:', value: dateStr },
-      { label: 'Yas:', value: ageStr },
+    const rows = [
+      ['card.name', this._catName],
+      ['card.color', t(`color.${this._catColor}`)],
+      ['card.stage', t(`stage.${this._ageStage}`)],
+      ['card.born', dateText],
+      ['card.age', ageText],
     ];
-
-    lines.forEach((line, i) => {
-      this.add.text(infoX, infoStartY + i * lineH, line.label, {
-        fontFamily: '"Press Start 2P"', fontSize: '6px', fill: '#888',
-      });
-      const valTxt = this.add.text(infoX + 60, infoStartY + i * lineH, line.value, {
-        fontFamily: '"Press Start 2P"', fontSize: '6px', fill: '#ffffff',
-      });
-      // İsim satırına düzenle butonu ekle
-      if (line.editable) {
-        const editBtn = this.add.text(infoX + 60 + valTxt.width + 8, infoStartY + i * lineH, '✏️', {
-          fontSize: '10px',
-        }).setInteractive({ useHandCursor: true });
-        editBtn.on('pointerdown', () => {
-          const newName = prompt('Yeni isim gir:', this._catName);
-          if (newName && newName.trim().length > 0 && newName.trim().length <= 12) {
-            this._catName = newName.trim();
-            valTxt.setText(this._catName);
-            this.game.events.emit('cat-renamed', this._catName);
-            // GameScene'e bildir (localStorage üzerinden)
-            try {
-              const raw = localStorage.getItem('kedi_tamagotchi_save');
-              if (raw) {
-                const data = JSON.parse(raw);
-                data.catName = this._catName;
-                localStorage.setItem('kedi_tamagotchi_save', JSON.stringify(data));
-              }
-            } catch (e) {}
-          }
-        });
-      }
+    rows.forEach(([label, value], i) => {
+      const y = rowsTop + i * lineH;
+      this.add.text(rowX, y, t(label), { fontFamily: FONT, fontSize: '12px', color: COLORS.muted });
+      const text = this.add.text(valueX, y, value, { fontFamily: FONT, fontSize: '12px', color: '#ffffff' });
+      if (i === 0) this._nameText = text;
     });
+    this._buildNamePicker(cx + 50, rowsTop);
 
-    // İstatistikler ayırıcı
-    const statY = CY + 50;
-    this.add.rectangle(CX, statY - 8, CARD_W - 20, 1, 0x457b9d);
-    this.add.text(CX, statY, 'ISTATISTIKLER', {
-      fontFamily: '"Press Start 2P"', fontSize: '6px', fill: '#457b9d',
+    const statY = rowsTop + rows.length * lineH + 10;
+    this.add.rectangle(cx, statY - 6, cardW - 24, 1, COLORS.border);
+    this.add.text(cx, statY + 8, t('card.stats'), {
+      fontFamily: FONT, fontSize: '11px', color: '#457b9d',
     }).setOrigin(0.5);
-
-    // İstatistik değerleri (2 sütun)
-    const stats = [
-      { icon: '🍖', label: 'Besleme', value: this._totalFeeds },
-      { icon: '💖', label: 'Sevme', value: this._totalPets },
-      { icon: '🎮', label: 'Oyun', value: this._totalGames },
-      { icon: '🛁', label: 'Banyo', value: this._totalBaths },
-      { icon: '✨', label: 'Temizlik', value: this._totalCleans },
-    ];
-
-    stats.forEach((stat, i) => {
-      const col = i % 2;
-      const row = Math.floor(i / 2);
-      const sx = CX - 130 + col * 170;
-      const sy = statY + 18 + row * 20;
-      this.add.text(sx, sy, `${stat.icon} ${stat.label}: ${stat.value}`, {
-        fontFamily: '"Press Start 2P"', fontSize: '6px', fill: '#cccccc',
-      });
+    STAT_ROWS.forEach((row, i) => {
+      const y = statY + 30 + i * 20;
+      this.add.image(rowX + 8, y, row.icon);
+      this.add.text(rowX + 26, y, `${t(row.label)}: ${this[row.field]}`, {
+        fontFamily: FONT, fontSize: '12px', color: '#cccccc',
+      }).setOrigin(0, 0.5);
     });
 
-    // Kapat butonu
-    const closeBtn = this.add.text(CX, CY + CARD_H / 2 - 20, '[ KAPAT ]', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#ffffff',
-      backgroundColor: '#457b9d', padding: { x: 12, y: 6 },
-    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
-    closeBtn.on('pointerover', () => closeBtn.setStyle({ fill: '#ffd166' }));
-    closeBtn.on('pointerout',  () => closeBtn.setStyle({ fill: '#ffffff' }));
-    closeBtn.on('pointerdown', () => this._close());
-
+    this.add.text(cx, cy + cardH / 2 - 22, t('card.close'), {
+      fontFamily: FONT, fontSize: '14px', color: '#ffffff',
+      backgroundColor: '#457b9d', padding: { x: 16, y: 8 },
+    }).setOrigin(0.5).setInteractive({ useHandCursor: true })
+      .on('pointerover', function () { this.setColor('#ffd166'); })
+      .on('pointerout', function () { this.setColor('#ffffff'); })
+      .on('pointerdown', () => this._close());
     soundManager.playClick();
+  }
+
+  _buildNamePicker(x, y) {
+    const names = namesFor(getLanguage());
+    let index = names.indexOf(this._catName);
+    const arrow = (ax, label, step) => this.add.text(ax, y + 6, label, {
+      fontFamily: FONT, fontSize: '16px', fontStyle: 'bold', color: '#457b9d', padding: { x: 8, y: 4 },
+    }).setOrigin(0.5).setInteractive({ useHandCursor: true })
+      .on('pointerover', function () { this.setColor('#f4a261'); })
+      .on('pointerout', function () { this.setColor('#457b9d'); })
+      .on('pointerdown', () => {
+        index = index < 0 ? (step > 0 ? 0 : names.length - 1) : stepIndex(index, step, names.length);
+        this._rename(names[index]);
+      });
+    arrow(x + 20, '<', -1);
+    arrow(x + 56, '>', 1);
+  }
+
+  _rename(name) {
+    soundManager.playClick();
+    this._catName = name;
+    this._nameText.setText(name);
+    this.game.events.emit('cat-renamed', name);
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      data.catName = name;
+      localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+    } catch (e) {
+      console.warn('Rename could not be saved:', e);
+    }
   }
 
   _close() {
     soundManager.playClick();
     this.scene.stop('IdCardScene');
-  }
-
-  _getColorLabel(colorKey) {
-    const labels = {
-      orange: 'Turuncu', gray: 'Gri', black: 'Siyah', white: 'Beyaz',
-      brown: 'Kahverengi', tabby: 'Tekir', pink: 'Pembe', blue: 'Mavi',
-    };
-    return labels[colorKey] || colorKey;
   }
 }
