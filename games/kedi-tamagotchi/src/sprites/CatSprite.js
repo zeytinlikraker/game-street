@@ -1,3 +1,5 @@
+import { CAT_BOUNDS, BED } from '../art/layout.js';
+
 /**
  * CatSprite — Kedi state machine + animasyon yönetimi
  * Phaser 3 üzerinde çalışır.
@@ -228,9 +230,9 @@ export default class CatSprite {
     this._sleepReturnX = this.sprite.x;
     this._sleepReturnY = this.sprite.y;
 
-    // Yatağa doğru yürü (yatak x=420, y=248)
-    const bedX = 420;
-    const bedY = 248;
+    // Yatağa doğru yürü (yatak BED)
+    const bedX = BED.x;
+    const bedY = BED.y;
     const dir = bedX > this.sprite.x ? 1 : -1;
     this.sprite.setFlipX(dir < 0);
     this.sprite.play('cat_idle');
@@ -363,8 +365,8 @@ export default class CatSprite {
   }
 
   _doWalk() {
-    const targetX = Phaser.Math.Between(100, 380);
-    const targetY = Phaser.Math.Between(250, 320);
+    const targetX = Phaser.Math.Between(CAT_BOUNDS.minX + 20, CAT_BOUNDS.maxX - 20);
+    const targetY = Phaser.Math.Between(CAT_BOUNDS.minY + 5, CAT_BOUNDS.maxY - 20);
     const dir = targetX > this.sprite.x ? 1 : -1;
     this.sprite.setFlipX(dir < 0);
     this._isWalking = true;
@@ -429,8 +431,8 @@ export default class CatSprite {
     const walkable = ['idle', 'happy', 'hungry', 'tired', 'bored', 'sick'];
     if (!walkable.includes(this.state)) return;
 
-    targetX = Phaser.Math.Clamp(targetX, 60, 440);
-    targetY = Phaser.Math.Clamp(targetY || this._baseY, 244, 340);
+    targetX = Phaser.Math.Clamp(targetX, CAT_BOUNDS.minX, CAT_BOUNDS.maxX);
+    targetY = Phaser.Math.Clamp(targetY || this._baseY, CAT_BOUNDS.minY, CAT_BOUNDS.maxY);
 
     // Mevcut yürüme tween'ini iptal et
     this.scene.tweens.killTweensOf(this.sprite);

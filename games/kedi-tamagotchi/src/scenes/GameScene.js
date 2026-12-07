@@ -2,6 +2,9 @@ import CatSprite from '../sprites/CatSprite.js';
 import StatsUI   from '../ui/StatsUI.js';
 import { soundManager } from '../audio/SoundManager.js';
 import { generateCatSheet } from './BootScene.js';
+import { t } from '../i18n/index.js';
+import { ROOM, CAT_START, BOWL, LITTER, WINDOW_VIEW, CAT_BOUNDS } from '../art/layout.js';
+import { FONT } from '../ui/theme.js';
 
 const SAVE_KEY = 'kedi_tamagotchi_save';
 
@@ -74,20 +77,15 @@ export default class GameScene extends Phaser.Scene {
   }
 
   create() {
-    // Kedi adı başlığını güncelle + tıklama ile kimlik kartı
-    document.getElementById('cat-name-display').textContent = this._catName;
-    document.getElementById('cat-name-display').addEventListener('click', () => {
-      this._showIdCard();
-    });
-
-    // Arkaplan
-    this.add.image(0, 0, 'room_bg').setOrigin(0, 0);
+    this.add.image(ROOM.x, ROOM.y, 'room_bg').setOrigin(0, 0);
+    this.game.events.on('cat-renamed', this._onRenamed, this);
+    this.events.once('shutdown', () => this.game.events.off('cat-renamed', this._onRenamed, this));
 
     // Gece modu elementleri (arkaplanın üstünde, kedinin altında)
     this._createNightElements();
 
     // Kedi (yaş aşamasına göre scale)
-    this._cat = new CatSprite(this, 240, 270, this._currentAgeStage);
+    this._cat = new CatSprite(this, CAT_START.x, CAT_START.y, this._currentAgeStage);
     this._petTriggered = false;
     this._cat.enablePointerInteraction(() => this._onCatPet());
 
@@ -100,19 +98,47 @@ export default class GameScene extends Phaser.Scene {
         return;
       }
       if (this._sleeping || this._dead || this._catInToilet) return;
+      if (ptr.y < ROOM.y || ptr.y > ROOM.y + ROOM.h) return;
       this._cat.walkTo(ptr.x, ptr.y);
     });
 
     // UI
-    this._ui = new StatsUI();
+    const act = (fn) => () => {
+      this._ensureSound();
+      soundManager.playClick();
+      fn();
+    };
+    this._ui = new StatsUI(this, {
+      name: this._catName,
+      onName: () => this._showIdCard(),
+      onWardrobe: act(() => this._openWardrobe()),
+      onMusic: () => {
+        this._ensureSound();
+        this._ui.setMusicMuted(soundManager.toggleBGM());
+      },
+      onSfx: () => {
+        this._ensureSound();
+        this._ui.setSfxMuted(soundManager.toggleSFX());
+      },
+      onReset: () => this._resetGame(),
+      actions: {
+        feed: act(() => this._action_feed()),
+        pet: act(() => { this._onCatPet(); this._petTriggered = false; }),
+        play: act(() => this._action_play()),
+        sleep: act(() => this._action_sleep()),
+        bath: act(() => this._action_bath()),
+        wake: act(() => this._wakeUp(false)),
+        medicine: act(() => this._giveMedicine()),
+      },
+    });
     this._ui.update(this._stats);
     this._ui.updateSleepButtons(false);
+    this._ui.setStage(this._currentAgeStage);
+    this._ui.setMusicMuted(soundManager.bgmMuted);
+    this._ui.setSfxMuted(soundManager.sfxMuted);
+    this._ui.setSick(this._isSick);
 
-    // Buton bağlantıları
-    this._bindButtons();
-
-    // Yiyecek görseli (kase, dekoratif)
-    this.add.image(80, 248, 'food').setScale(2).setAlpha(0.85).setDepth(248);
+    this.add.image(BOWL.x, BOWL.y, 'food').setScale(2).setAlpha(0.85).setDepth(BOWL.y);
 
     // Kedi tuvaleti
     this._createLitterBox();
@@ -186,50 +212,6 @@ export default class GameScene extends Phaser.Scene {
     // ── SES ──────────────────────────────────────────────────────
     this._soundInited = false;
     this._warningPlayed = false;
-
-    // Müzik butonu
-    const bgmBtn = document.getElementById('btn-mute-bgm');
-    bgmBtn.textContent = soundManager.bgmMuted ? '🎵❌' : '🎵';
-    bgmBtn.addEventListener('click', () => {
-      this._ensureSound();
-      const muted = soundManager.toggleBGM();
-      bgmBtn.textContent = muted ? '🎵❌' : '🎵';
-    });
-
-    // Ses efektleri butonu
-    const sfxBtn = document.getElementById('btn-mute-sfx');
-    sfxBtn.textContent = soundManager.sfxMuted ? '🔇' : '🔊';
-    sfxBtn.addEventListener('click', () => {
-      this._ensureSound();
-      const muted = soundManager.toggleSFX();
-      sfxBtn.textContent = muted ? '🔇' : '🔊';
-    });
-
-    // Sıfırla butonu
-    document.getElementById('btn-reset').addEventListener('click', () => {
-      if (confirm('Oyunu sifirlamak istediginize emin misiniz?')) {
-        this._resetting = true;
-        localStorage.removeItem(SAVE_KEY);
-        localStorage.removeItem('kedi_bgm_muted');
-        localStorage.removeItem('kedi_sfx_muted');
-        soundManager.stopBGM();
-        location.reload();
-      }
-    });
-
-    // Dolap butonu
-    document.getElementById('btn-wardrobe').addEventListener('click', () => {
-      this._ensureSound();
-      soundManager.playClick();
-      this._openWardrobe();
-    });
-
-    // İlaç butonu
-    document.getElementById('btn-medicine').addEventListener('click', () => {
-      this._ensureSound();
-      soundManager.playClick();
-      this._giveMedicine();
-    });
 
     // Kayıtlı aksesuarları uygula
     this._applyLoadedAccessories();
@@ -375,7 +357,7 @@ export default class GameScene extends Phaser.Scene {
       this._dead = true;
       this._cat.setState('dead');
       soundManager.playGameOver();
-      this._ui.showMessage('Kedi cok uzgun... Lutfen ilgilen!', 5000);
+      this._ui.showMessage(t('msg.sad'), 5000);
       // Tüm butonları devre dışı bırak (wake hariç)
     ['btn-feed','btn-pet','btn-play','btn-sleep','btn-bath','btn-wake','btn-medicine'].forEach(id => {
         this._ui.setButtonEnabled(id, false);
@@ -393,7 +375,7 @@ export default class GameScene extends Phaser.Scene {
         ['btn-feed','btn-pet','btn-play','btn-bath'].forEach(id => {
           this._ui.setButtonEnabled(id, true);
         });
-        this._ui.showMessage('Kedi iyilesti! Dikkatli ol!', 3000);
+        this._ui.showMessage(t('msg.recovered'), 3000);
       });
     }
   }
@@ -405,32 +387,16 @@ export default class GameScene extends Phaser.Scene {
     this._applyGain({ happiness: 15 });
     this._happyUntil = Date.now() + 2000;
     this._cat.setState('happy');
-    this._ui.showMessage('Mrrr... 💖', 1500);
+    this._ui.showMessage(t('msg.pet'), 1500);
     this._totalPets++;
     soundManager.playPurr();
     this._save();
   }
 
-  _bindButtons() {
-    const bind = (id, fn) => {
-      document.getElementById(id).addEventListener('click', () => {
-        this._ensureSound();
-        soundManager.playClick();
-        fn();
-      });
-    };
-    bind('btn-feed',  () => this._action_feed());
-    bind('btn-pet',   () => this._onCatPet());
-    bind('btn-play',  () => this._action_play());
-    bind('btn-sleep', () => this._action_sleep());
-    bind('btn-bath',  () => this._action_bath());
-    bind('btn-wake',  () => this._wakeUp(false));
-  }
-
   _action_feed() {
     if (this._actionLocked || this._dead || this._sleeping) return;
     if (this._stats.hunger >= 95) {
-      this._ui.showMessage('Kedi tok, yemek istemiyor!', 1800);
+      this._ui.showMessage(t('msg.notHungry'), 1800);
       return;
     }
     this._lockAction(1500);
@@ -439,7 +405,7 @@ export default class GameScene extends Phaser.Scene {
     this._cat.setState('happy');
 
     // Yemek animasyonu - yiyecek sprite kediye gider
-    const food = this.add.image(80, 248, 'food').setScale(3);
+    const food = this.add.image(BOWL.x, BOWL.y, 'food').setScale(3);
     this.tweens.add({
       targets: food,
       x: this._cat.x,
@@ -452,7 +418,7 @@ export default class GameScene extends Phaser.Scene {
 
     this._totalFeeds++;
     soundManager.playFeed();
-    this._ui.showMessage('Afiyetle yedi! 🍖', 2000);
+    this._ui.showMessage(t('msg.fed'), 2000);
     this._save();
 
     // Tok olunca kısa süre sonra tuvalete gitsin
@@ -468,7 +434,7 @@ export default class GameScene extends Phaser.Scene {
   _action_play() {
     if (this._actionLocked || this._dead || this._sleeping) return;
     if (this._stats.energy < 15) {
-      this._ui.showMessage('Kedi cok yorgun, oynamak istemiyor!', 2000);
+      this._ui.showMessage(t('msg.tooTired'), 2000);
       return;
     }
     // Butonları kilitle (mini oyun sırasında basılmasın)
@@ -499,9 +465,9 @@ export default class GameScene extends Phaser.Scene {
       this._happyUntil = Date.now() + 2000;
       this._cat.setState('happy');
       this._ui.update(this._stats);
-      this._ui.showMessage(`Harika! +${15 + bonus} mutluluk!`, 2000);
+      this._ui.showMessage(t('msg.playDone', { n: 15 + bonus }), 2000);
     } else {
-      this._ui.showMessage('Oyundan ciktin.', 1500);
+      this._ui.showMessage(t('msg.playQuit'), 1500);
     }
     this._save();
   }
@@ -511,7 +477,7 @@ export default class GameScene extends Phaser.Scene {
     this._sleeping = true;
     this._cat.setState('sleeping');
     this._ui.updateSleepButtons(true);
-    this._ui.showMessage('Iyi geceler... 😴', 2000);
+    this._ui.showMessage(t('msg.goodNight'), 2000);
     soundManager.playSleep();
     this._showNight();
     this._sleepGainTimer.paused = false;
@@ -533,14 +499,14 @@ export default class GameScene extends Phaser.Scene {
     this._hideNight();
     this._hideDreamButton();
     if (this._dreamBtnTimer) { this._dreamBtnTimer.remove(); this._dreamBtnTimer = null; }
-    this._ui.showMessage(auto ? 'Kedi dinlendi, uyandi!' : 'Gunaydın! ☀️', 2000);
+    this._ui.showMessage(t(auto ? 'msg.rested' : 'msg.morning'), 2000);
     this._save();
   }
 
   _action_bath() {
     if (this._actionLocked || this._dead || this._sleeping) return;
     if (this._stats.cleanliness >= 95) {
-      this._ui.showMessage('Kedi zaten temiz!', 1800);
+      this._ui.showMessage(t('msg.alreadyClean'), 1800);
       return;
     }
     this._lockAction(3000);
@@ -550,7 +516,7 @@ export default class GameScene extends Phaser.Scene {
       this._applyGain(GAIN.bath);
       if (this._cat.state === 'bathing') this._cat.setState('idle');
       this._totalBaths++;
-      this._ui.showMessage('Kupkuru temiz! 🛁', 2000);
+      this._ui.showMessage(t('msg.cleaned'), 2000);
       this._save();
     });
   }
@@ -558,24 +524,24 @@ export default class GameScene extends Phaser.Scene {
   // ── GECE MODU ───────────────────────────────────────────────────
   _createNightElements() {
     // Tüm ekranı kaplayan hafif karanlık overlay
-    this._nightOverlay = this.add.rectangle(0, 0, 480, 360, 0x0a0a1e)
+    this._nightOverlay = this.add.rectangle(ROOM.x, ROOM.y, ROOM.w, ROOM.h, 0x0a0a1e)
       .setOrigin(0, 0).setAlpha(0).setDepth(0);
 
     // Pencere üzerine gece gökyüzü (pencere: x=30, y=30, w=90, h=70)
-    this._nightWindow = this.add.rectangle(75, 65, 90, 70, 0x0a1628)
+    this._nightWindow = this.add.rectangle(WINDOW_VIEW.x, WINDOW_VIEW.y, WINDOW_VIEW.w, WINDOW_VIEW.h, 0x0a1628)
       .setAlpha(0).setDepth(1);
 
     // Ay (pencere içinde)
-    this._moon = this.add.image(60, 50, 'moon')
+    this._moon = this.add.image(WINDOW_VIEW.x - 14, ROOM.y + 50, 'moon')
       .setScale(2.5).setAlpha(0).setDepth(2);
 
     // Yıldızlar (pencere içinde)
     this._stars = [];
     const starPositions = [
-      { x: 42, y: 42 }, { x: 95, y: 38 },
-      { x: 55, y: 72 }, { x: 82, y: 55 },
-      { x: 105, y: 75 }, { x: 70, y: 40 },
-    ];
+      { x: 28, y: 42 }, { x: 81, y: 38 },
+      { x: 41, y: 72 }, { x: 68, y: 55 },
+      { x: 91, y: 75 }, { x: 56, y: 40 },
+    ].map((p) => ({ x: p.x, y: p.y + ROOM.y }));
     starPositions.forEach(pos => {
       const star = this.add.image(pos.x, pos.y, 'star')
         .setScale(Phaser.Math.FloatBetween(1, 1.8))
@@ -746,25 +712,20 @@ export default class GameScene extends Phaser.Scene {
     this._isSick = true;
     this._sickTimer = 0;
     this._cat.setState('sick');
-    this._ui.showMessage('Kedin hasta! Ilac ver! 🤧', 3000);
+    this._ui.showMessage(t('msg.sick'), 3000);
     soundManager.playWarning();
-    // İlaç butonunu vurgula
-    const btn = document.getElementById('btn-medicine');
-    if (btn) {
-      btn.style.borderColor = '#ff0000';
-      btn.style.animation = 'pulse 0.5s infinite alternate';
-    }
+    this._ui.setSick(true);
     this._save();
   }
 
   _giveMedicine() {
     if (!this._isSick) {
-      this._ui.showMessage('Kedin hasta degil!', 1500);
+      this._ui.showMessage(t('msg.notSick'), 1500);
       return;
     }
     // İyileşme animasyonu
     this._lockAction(2000);
-    this._ui.showMessage('Kedi ilac iciyor... 💊', 2000);
+    this._ui.showMessage(t('msg.takingMedicine'), 2000);
 
     // Küçük parlama efekti
     this.time.delayedCall(500, () => {
@@ -781,15 +742,9 @@ export default class GameScene extends Phaser.Scene {
       this._applyGain({ hunger: 20, happiness: 20, energy: 15, cleanliness: 20 });
       this._cat.setState('happy');
       this._happyUntil = Date.now() + 2000;
-      this._ui.showMessage('Kedin iyilesti! 🎉', 2500);
+      this._ui.showMessage(t('msg.healed'), 2500);
       soundManager.playScore();
-
-      // İlaç butonu normal haline dönsün
-      const btn = document.getElementById('btn-medicine');
-      if (btn) {
-        btn.style.borderColor = '';
-        btn.style.animation = '';
-      }
+      this._ui.setSick(false);
       this._save();
     });
   }
@@ -819,8 +774,8 @@ export default class GameScene extends Phaser.Scene {
 
     // Ziyaretçi kedi sprite — sol kapıdan giriş
     const startX = -50;
-    const targetX = Phaser.Math.Between(120, 320);
-    const catY = Phaser.Math.Between(260, 300);
+    const targetX = Phaser.Math.Between(110, 300);
+    const catY = Phaser.Math.Between(CAT_BOUNDS.minY + 5, CAT_BOUNDS.maxY - 15);
 
     const visitor = this.add.sprite(startX, catY, 'cat_sheet', 0)
       .setScale(2.5)
@@ -841,7 +796,7 @@ export default class GameScene extends Phaser.Scene {
     }
     visitor.play('visitor_idle');
 
-    this._ui.showMessage('Misafir kedi geldi! Merhaba de! 🐱', 2500);
+    this._ui.showMessage(t('msg.visitor'), 2500);
 
     // Odaya yürü
     this.tweens.add({
@@ -856,7 +811,7 @@ export default class GameScene extends Phaser.Scene {
       if (!visitor.active) return;
       soundManager.playPurr();
       this._applyGain({ happiness: 15 });
-      this._ui.showMessage('Misafir kedi seni sevdi! 💕', 1500);
+      this._ui.showMessage(t('msg.visitorLoved'), 1500);
 
       // Kalp efekti
       for (let i = 0; i < 4; i++) {
@@ -920,14 +875,13 @@ export default class GameScene extends Phaser.Scene {
   }
 
   _celebrateGrowth(stage) {
-    const stageNames = { kitten: 'yavru', young: 'genc', adult: 'yetiskin' };
-    const name = stageNames[stage] || stage;
+    this._ui.setStage(stage);
 
     // Ses
     soundManager.playGrowth();
 
     // Mesaj
-    this._ui.showMessage(`Kedin buyudu! Artik ${name} bir kedi!`, 4000);
+    this._ui.showMessage(t('msg.grew', { stage: t(`stage.${stage}.an`) }), 4000);
 
     // Happy state (2 sn koruma)
     this._happyUntil = Date.now() + 3000;
@@ -952,7 +906,7 @@ export default class GameScene extends Phaser.Scene {
     }
 
     // Ekran hafif beyaz flash
-    const flash = this.add.rectangle(240, 180, 480, 360, 0xffffff, 0.4).setDepth(499);
+    const flash = this.add.rectangle(ROOM.x + ROOM.w / 2, ROOM.y + ROOM.h / 2, ROOM.w, ROOM.h, 0xffffff, 0.4).setDepth(499);
     this.tweens.add({
       targets: flash,
       alpha: 0,
@@ -981,10 +935,10 @@ export default class GameScene extends Phaser.Scene {
 
   // ── TUVALET SİSTEMİ ──────────────────────────────────────────────
   _createLitterBox() {
-    this._litterSprite = this.add.image(50, 310, 'litter_clean')
+    this._litterSprite = this.add.image(LITTER.x, LITTER.y, 'litter_clean')
       .setScale(2.5)
       .setInteractive({ useHandCursor: true })
-      .setDepth(310);
+      .setDepth(LITTER.y);
 
     this._litterSprite.on('pointerdown', () => this._cleanLitterBox());
     this._litterSprite.on('pointerover', () => this._litterSprite.setTint(0xddddff));
@@ -1012,17 +966,17 @@ export default class GameScene extends Phaser.Scene {
 
     if (this._litterDirt >= 4) {
       // Tuvalet çok kirli, kedi gitmek istemiyor
-      this._ui.showMessage('Tuvalet cok kirli! Temizle!', 2500);
+      this._ui.showMessage(t('msg.litterFilthy'), 2500);
       soundManager.playWarning();
       return;
     }
 
     this._catInToilet = true;
     this._cat.setBusy(true);
-    this._ui.showMessage('Kedi tuvalete gidiyor...', 1500);
+    this._ui.showMessage(t('msg.goingToilet'), 1500);
 
     // Kedi tuvalete yürüsün
-    this._cat.walkTo(50, 310, () => this._catUseToilet());
+    this._cat.walkTo(LITTER.x, LITTER.y, () => this._catUseToilet());
   }
 
   _catUseToilet() {
@@ -1057,7 +1011,7 @@ export default class GameScene extends Phaser.Scene {
       this._updateLitterVisual();
       this._catInToilet = false;
       this._cat.setBusy(false);
-      this._ui.showMessage('Kedi tuvaleti kullandi!', 2000);
+      this._ui.showMessage(t('msg.usedToilet'), 2000);
       this._save();
     });
   }
@@ -1065,20 +1019,20 @@ export default class GameScene extends Phaser.Scene {
   _cleanLitterBox() {
     this._uiTriggered = true;
     if (this._litterDirt === 0) {
-      this._ui.showMessage('Tuvalet zaten temiz!', 1500);
+      this._ui.showMessage(t('msg.litterClean'), 1500);
       return;
     }
     this._litterDirt = 0;
     this._updateLitterVisual();
     this._totalCleans++;
     soundManager.playBath();
-    this._ui.showMessage('Tuvalet temizlendi! ✨', 2000);
+    this._ui.showMessage(t('msg.litterCleaned'), 2000);
     this._save();
 
     // Kediler temiz tuvaleti hemen kullanmaya bayılır!
     this.time.delayedCall(5000, () => {
       if (!this._sleeping && !this._dead && !this._catInToilet) {
-        this._ui.showMessage('Temiz tuvalet! Kedi hemen kullaniyor...', 1800);
+        this._ui.showMessage(t('msg.litterFresh'), 1800);
         this.time.delayedCall(2000, () => {
           if (!this._sleeping && !this._dead && !this._catInToilet) {
             this._catNeedToilet();
@@ -1104,9 +1058,9 @@ export default class GameScene extends Phaser.Scene {
 
     // Kirliliğe göre kaka sprite'ları ekle
     const poopPositions = [
-      { x: 50, y: 290 },   // üst
-      { x: 32, y: 315 },   // ön/sol
-      { x: 72, y: 308 },   // sağ
+      { x: LITTER.x, y: LITTER.y - 20 },
+      { x: LITTER.x - 18, y: LITTER.y + 5 },
+      { x: LITTER.x + 22, y: LITTER.y - 2 },
     ];
 
     const poopCount = this._litterDirt <= 1 ? 0 :
@@ -1126,10 +1080,10 @@ export default class GameScene extends Phaser.Scene {
   _showDreamButton() {
     if (!this._sleeping || this._dreamBtn) return;
 
-    this._dreamBtn = this.add.text(this._cat.x, this._cat.y - 110, '💭 Ruya Gor', {
-      fontFamily: '"Press Start 2P"', fontSize: '8px', fill: '#ffd166',
+    this._dreamBtn = this.add.text(this._cat.x, this._cat.y - 110, t('dream.button'), {
+      fontFamily: FONT, fontSize: '12px', color: '#ffd166',
       backgroundColor: 'rgba(30,20,50,0.85)', padding: { x: 10, y: 6 },
-    }).setOrigin(0.5).setInteractive({ useHandCursor: true }).setDepth(10);
+    }).setOrigin(0.5).setInteractive({ useHandCursor: true }).setDepth(900);
 
     // Pulse animasyonu
     this.tweens.add({
@@ -1143,8 +1097,8 @@ export default class GameScene extends Phaser.Scene {
       ease: 'Sine.easeInOut',
     });
 
-    this._dreamBtn.on('pointerover', () => this._dreamBtn.setStyle({ fill: '#ffffff' }));
-    this._dreamBtn.on('pointerout',  () => this._dreamBtn.setStyle({ fill: '#ffd166' }));
+    this._dreamBtn.on('pointerover', () => this._dreamBtn.setStyle({ color: '#ffffff' }));
+    this._dreamBtn.on('pointerout',  () => this._dreamBtn.setStyle({ color: '#ffd166' }));
     this._dreamBtn.on('pointerdown', () => this._startDream());
   }
 
@@ -1167,7 +1121,7 @@ export default class GameScene extends Phaser.Scene {
   _onDreamComplete(energyBonus) {
     this._applyGain({ energy: energyBonus });
     this._ui.update(this._stats);
-    this._ui.showMessage(`Guzel ruyalar! +${energyBonus} enerji!`, 2500);
+    this._ui.showMessage(t('msg.dreamDone', { n: energyBonus }), 2500);
     this._save();
 
     // Enerji dolunca otomatik uyan
@@ -1228,7 +1182,7 @@ export default class GameScene extends Phaser.Scene {
     // Bildirim
     const mins = Math.floor(elapsed / 60);
     if (mins >= 1) {
-      this._ui.showMessage(`${mins} dakika uzaktaydin!`, 2500);
+      this._ui.showMessage(t('msg.away', { n: mins }), 2500);
     }
     } catch (e) {
       console.warn('Offline decay hatasi:', e);
@@ -1237,14 +1191,28 @@ export default class GameScene extends Phaser.Scene {
 
   _setButtonsEnabled(enabled) {
     ['btn-feed','btn-pet','btn-play','btn-sleep','btn-bath','btn-wake'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.disabled = !enabled;
+      this._ui.setButtonEnabled(id, enabled);
     });
   }
 
   _lockAction(ms) {
     this._actionLocked = true;
     this.time.delayedCall(ms, () => { this._actionLocked = false; });
+  }
+
+  _resetGame() {
+    this._resetting = true;
+    localStorage.removeItem(SAVE_KEY);
+    localStorage.removeItem('kedi_bgm_muted');
+    localStorage.removeItem('kedi_sfx_muted');
+    soundManager.stopBGM();
+    location.reload();
+  }
+
+  _onRenamed(name) {
+    this._catName = name;
+    this._ui.setName(name);
+    this._save();
   }
 
   // ── KAYIT / YÜKLEME ─────────────────────────────────────────────

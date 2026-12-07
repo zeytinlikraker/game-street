@@ -1,4 +1,8 @@
-﻿// ── RENK PALETLERİ (8 adet) ────────────────────────────────────────
+import { ROOM } from '../art/layout.js';
+import { buildIconTextures } from '../art/icons.js';
+import { t } from '../i18n/index.js';
+import { FONT } from '../ui/theme.js';
+// ── RENK PALETLERİ (8 adet) ────────────────────────────────────────
 export const COLOR_PALETTES = {
   orange:  { body: 0xf4a261, dark: 0xc4622a, stripe: 0xc4622a, nose: 0xe63946, label: 'Turuncu' },
   gray:    { body: 0xb0b0b0, dark: 0x707070, stripe: 0x606060, nose: 0xd47070, label: 'Gri' },
@@ -20,9 +24,9 @@ export default class BootScene extends Phaser.Scene {
   preload() {
     const w = this.scale.width;
     const h = this.scale.height;
-    this.add.text(w / 2, h / 2 - 20, 'YUKLUYOR...', {
-      fontFamily: '"Press Start 2P"',
-      fontSize: '10px',
+    this.add.text(w / 2, h / 2 - 20, t('boot.loading'), {
+      fontFamily: FONT,
+      fontSize: '14px',
       fill: '#f4a261',
     }).setOrigin(0.5);
 
@@ -63,6 +67,7 @@ export default class BootScene extends Phaser.Scene {
     this._generateAccessorySprites();
     this._generateMedicineSprite();
     this._generateSneezeBubbleSprite();
+    buildIconTextures(this);
     // Save kontrol — varsa direkt oyuna, yoksa giriş ekranına
     const SAVE_KEY = 'kedi_tamagotchi_save';
     const raw = localStorage.getItem(SAVE_KEY);
@@ -94,7 +99,7 @@ export default class BootScene extends Phaser.Scene {
 
   // ── ODA ARKAPLAN ─────────────────────────────────────────────────
   _generateRoomBackground() {
-    const W = 480, H = 360;
+    const W = ROOM.w, H = ROOM.h;
     const gfx = this.make.graphics({ x: 0, y: 0, add: false });
 
     gfx.fillStyle(0x6b4c2a, 1);
@@ -115,6 +120,8 @@ export default class BootScene extends Phaser.Scene {
     gfx.fillStyle(0x8b6914, 1);
     gfx.fillRect(0, H * 0.65, W, 6);
 
+    gfx.save();
+    gfx.translateCanvas(-14, 0);
     gfx.fillStyle(0x90e0ef, 1);
     gfx.fillRect(30, 30, 90, 70);
     gfx.fillStyle(0x0096c7, 1);
@@ -144,8 +151,11 @@ export default class BootScene extends Phaser.Scene {
     gfx.fillRect(sx + 7, sy + 7, 3, 2); gfx.fillRect(sx + 8, sy + 7, 2, 3);   // sağ alt
     gfx.fillStyle(0xe63946, 1);
     gfx.fillRect(26, 28, 10, 80); gfx.fillRect(116, 28, 10, 80);
+    gfx.restore();
 
     // ── DUVAR SAATİ (x=190, y=38, duvarda) ──────────────────────
+    gfx.save();
+    gfx.translateCanvas(-66, 0);
     // Çerçeve
     gfx.fillStyle(0x8b6914, 1);
     gfx.fillCircle(190, 38, 12);
@@ -167,7 +177,11 @@ export default class BootScene extends Phaser.Scene {
     gfx.fillStyle(0xe63946, 1);
     gfx.fillCircle(190, 38, 2);
 
+    gfx.restore();
+
     // ── DUVAR RAFI + OBJELER (x=210, y=65) ────────────────────────
+    gfx.save();
+    gfx.translateCanvas(-58, 0);
     // Raf tahtası
     gfx.fillStyle(0x8b6914, 1);
     gfx.fillRect(200, 75, 90, 5);
@@ -211,7 +225,11 @@ export default class BootScene extends Phaser.Scene {
     gfx.fillRect(274, 64, 1, 1);   // göz sol
     gfx.fillRect(276, 64, 1, 1);   // göz sağ
 
+    gfx.restore();
+
     // ── RESİM ÇERÇEVESİ (mevcut, sağ üst) ────────────────────────
+    gfx.save();
+    gfx.translateCanvas(-125, 0);
     gfx.fillStyle(0x8b6914, 1);
     gfx.fillRect(360, 40, 80, 60);
     gfx.fillStyle(0xffd166, 1);
@@ -263,8 +281,10 @@ export default class BootScene extends Phaser.Scene {
     gfx.fillCircle(420, 62, 1.5);
     gfx.fillCircle(424, 56, 1);
 
-    // ── HALI / KİLİM (zeminde, x=170, y=252) ─────────────────────
-    const carpetX = 170, carpetY = H * 0.65 + 6;
+    gfx.restore();
+
+    // ── HALI / KİLİM (zeminde, x=150, y=252) ─────────────────────
+    const carpetX = 150, carpetY = H * 0.65 + 6;
     // Halı ana gövde (bordo)
     gfx.fillStyle(0xa03030, 1);
     gfx.fillRect(carpetX, carpetY, 100, 22);
@@ -311,7 +331,7 @@ export default class BootScene extends Phaser.Scene {
     gfx.fillRect(125, H * 0.65 + 8, 10, 1);
 
     // ── OYUNCAK SEPETİ (zeminde, x=280) ───────────────────────────
-    const bskX = 280, bskY = H * 0.65 + 2;
+    const bskX = 260, bskY = H * 0.65 + 2;
     // Sepet gövdesi
     gfx.fillStyle(0xa0724a, 1);
     gfx.fillEllipse(bskX, bskY + 10, 36, 20);
@@ -339,7 +359,7 @@ export default class BootScene extends Phaser.Scene {
     gfx.fillRect(bskX + 8, bskY + 2, 1, 1);
 
     // ── KEDİ AĞACI (sağ taraf, x=340, duvar-zemin geçişi) ────────
-    const ctX = 345, groundY = H * 0.65;
+    const ctX = 322, groundY = H * 0.65;
     // Taban (geniş, koyu kahve)
     gfx.fillStyle(0x5a3d20, 1);
     gfx.fillRect(ctX - 18, groundY - 2, 36, 6);
@@ -388,11 +408,11 @@ export default class BootScene extends Phaser.Scene {
 
     // ── KEDİ YATAĞI (mevcut, sağ alt) ─────────────────────────────
     gfx.fillStyle(0x8b6914, 1);
-    gfx.fillEllipse(420, H * 0.65 + 8, 90, 26);
+    gfx.fillEllipse(290, H * 0.65 + 38, 90, 26);
     gfx.fillStyle(0xc4622a, 1);
-    gfx.fillEllipse(420, H * 0.65 + 5, 74, 18);
+    gfx.fillEllipse(290, H * 0.65 + 35, 74, 18);
     gfx.fillStyle(0xf4a261, 1);
-    gfx.fillEllipse(420, H * 0.65 + 3, 60, 12);
+    gfx.fillEllipse(290, H * 0.65 + 33, 60, 12);
 
     gfx.generateTexture('room_bg', W, H);
     gfx.destroy();

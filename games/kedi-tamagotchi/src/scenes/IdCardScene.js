@@ -103,7 +103,7 @@ export default class IdCardScene extends Phaser.Scene {
           if (newName && newName.trim().length > 0 && newName.trim().length <= 12) {
             this._catName = newName.trim();
             valTxt.setText(this._catName);
-            document.getElementById('cat-name-display').textContent = this._catName;
+            this.game.events.emit('cat-renamed', this._catName);
             // GameScene'e bildir (localStorage üzerinden)
             try {
               const raw = localStorage.getItem('kedi_tamagotchi_save');

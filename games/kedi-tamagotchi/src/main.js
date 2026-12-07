@@ -1,3 +1,5 @@
+import { WIDTH, HEIGHT } from './art/layout.js';
+import { t, setLanguage, getLanguage, detectLanguage } from './i18n/index.js';
 import BootScene from './scenes/BootScene.js';
 import IntroScene from './scenes/IntroScene.js';
 import GameScene from './scenes/GameScene.js';
@@ -16,14 +18,21 @@ import IdCardScene from './scenes/IdCardScene.js';
 import WardrobeScene from './scenes/WardrobeScene.js';
 import WordMiniGame from './scenes/WordMiniGame.js';
 
+setLanguage(detectLanguage());
+document.documentElement.lang = getLanguage();
+document.title = t('game.title');
+
 const config = {
   type: Phaser.AUTO,
-  width: 480,
-  height: 360,
+  width: WIDTH,
+  height: HEIGHT,
   parent: 'game-container',
   backgroundColor: '#16213e',
   pixelArt: true,
   antialias: false,
+  fps: { limit: 30 },
+  audio: { noAudio: true },
+  input: { windowEvents: false },
   scene: [
     BootScene, IntroScene, GameScene, GameSelectScene,
     FishMiniGame, MouseMiniGame, MemoryMiniGame, YarnMiniGame,
@@ -38,5 +47,4 @@ const config = {
 
 const game = new Phaser.Game(config);
 
-// Global erişim için
 window.catGame = game;

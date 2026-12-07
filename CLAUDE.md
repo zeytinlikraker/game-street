@@ -143,6 +143,12 @@ Mevcut durum (`games/kedi-tamagotchi`):
 - Oyun şu an yalnız Türkçe. Tea House ve Aquarium yalnız İngilizce: üçüne de `i18n/tr.js` + `?lang=` okuma eklenecek (Game Street dili `?lang=tr|en` olarak gönderiyor).
 - Emoji ikonlar (🍖💖 vb.) sistem emojisine bağlı: pixel ikonlarla değiştirilmeli.
 
+### İlerleme (Kedi uyarlaması)
+Kararlar: kedi ölçeği 3 kalır (kitten 2, young 2.5); isim girişi yok, hazır isim listesinden seçilir (`systems/names.js`, TR ve EN ayrı 20 isim); tüm metinler çevrilir, Türkçe korunur (`i18n/tr.js`, `i18n/en.js`; dil `?lang=` yoksa tarayıcıdan).
+- Adım 1 tamam (inceleme). Kullanılan dosyalar `audio/SoundManager.js`, `sprites/CatSprite.js`, `ui/StatsUI.js`; `scenes/` altındaki üç kopya kullanılmıyor (silme aracı olmadığı için duruyor, elle silinebilir).
+- Adım 2 tamam: tuval 360x480, 30 fps, `noAudio`, `windowEvents:false`. `art/layout.js` sabitleri (oda 0,104 360x288; kedi sınırları, yatak, kase, tuvalet). HUD Phaser'da (`ui/StatsUI.js`, `ui/Button.js`, `ui/theme.js`; depth 1000+): üst şerit (ad, dolap, müzik, ses, sıfırla), 2 sütun durum çubukları, alt sırada 7 aksiyon düğmesi, mesaj balonu, sıfırlama onay kutusu. `StatsUI` API'si eskisiyle aynı (`update`, `showMessage`, `setButtonEnabled('btn-feed')`, `updateSleepButtons`). Pixel ikonlar `art/icons.js` (8x8). Oda arka planı 360 genişliğe yeniden yerleştirildi (`BootScene`, `translateCanvas`). `IntroScene` yeniden yazıldı (renk + hazır isim). DOM HUD ve Google Fonts kaldırıldı. Kayıt şeması değişmedi.
+- Açık (Adım 3+): `GameSelectScene`, `IdCardScene` (isim düzenleme hâlâ `prompt`, hazır listeye çevrilecek), `WardrobeScene` ve 11 mini oyun hâlâ 480x360 ve Press Start 2P fontunda; Oyna düğmesi bunlara gider, yerleşimleri adım 3'te yeniden yapılacak. Ses hâlâ eski `soundManager` (Adım 4).
+
 Önerilen adımlar (her adımda onay):
 1. Kedi koduna ve kayıt şemasına bakıp ne korunacağını belirle (kedi çizimi, mini oyun mantıkları, kayıt). Mini oyunların hangi koordinat sistemine bağlı olduğunu çıkar (çoğu 480x360 sabit).
 2. Tuvali 360x480 yap: Game sahnesini dikey düzene çevir (kedi ortada, üstte durum çubukları, altta aksiyon butonları), HUD'u Phaser içine al, DOM elemanlarını kaldır. Tea House'un `HudControls`/`Button`/`Overlay` kalıplarını örnek al.
