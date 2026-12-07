@@ -1,7 +1,6 @@
 import { ART_WIDTH } from '../art/pixel.js';
 
-export const WORLD_SCREENS = 3;
-export const WORLD_WIDTH = ART_WIDTH * WORLD_SCREENS;
+export const WORLD_WIDTH = 330;
 export const LEFT_PAD = 70;
 
 export function centerRange() {

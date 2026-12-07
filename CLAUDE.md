@@ -41,7 +41,7 @@ Referans oyunlar: Tea House, Aquarium, Kedi Tamagotchi (zeytinlikraker.github.io
 - Yerelde çalıştırma: proje klasöründe `npx serve` (veya `python -m http.server 8000`), testler `node --test`.
 
 ## Sahne notları
-- Dünya genişliği `WORLD_SCREENS * ART_WIDTH` sanat pikseli; kamera sınırları buna göre.
+- Dünya genişliği `WORLD_WIDTH = 330` sanat pikseli (`systems/world.js`); sokak arsanın hemen ötesinde biter. Kamera ve uzaylı bunun ötesine geçemez.
 - Katmanlar: gökyüzü (scrollFactor 0, depth 0), uzak silüet (0.5, depth 1), zemin (1, depth 2). Dükkânlar, uzaylı ve HUD bunların üstüne gelir.
 - Zaman: `core/clock.js` saf fonksiyonlar (`skyAt`, `hourOf`, `mixColor`); sahne 30 sn'de bir `applyTime()` ile yeniden boyar.
 - Zemin paleti `StreetScene.scenePalette`: gün, akşam ve gece paletleri arasında karanlık oranına göre karışır.
@@ -93,3 +93,7 @@ Referans oyunlar: Tea House, Aquarium, Kedi Tamagotchi (zeytinlikraker.github.io
 - `decor: true` işaretli cepheler oyun değildir: alt bant noktalarına, odağa ve tıklamaya girmez; sadece görseldir. Dükkân listesi `FACADES.filter((f) => !f.decor)` ile çıkar.
 - `art/facades/apartment.js`: x -58, top 36, 58x144; üç katlı apartman (9 pencere, bir kısmı geceleri yanık), balkon ve çiçekler, çamaşır ipi, klima, çatıda su deposu ve anten. Çay Evi'nin soluna yaslanır; kamera sol payı (`LEFT_PAD`) sayesinde tamamı görülür, uzaylı da önünde yürüyebilir (yürüme sınırı `WALK_MARGIN - LEFT_PAD`).
 - Yeni dekor bina: `art/facades/<ad>.js` içinde `decor: true`, listeye eklemek yeterli.
+
+## Sokağın sonu
+- `art/facades/park.js` (dekor): x 272, top 90, 58x90; büyük ağaç, iki çalı ve üstlerinde küçük çiçekler. Sokağı görsel olarak kapatır; arsanın ötesine gidilemez.
+- Sağ sınır `WORLD_WIDTH = 330`: kamera aralığının ortalanabilir en sağı 240, arsanın merkezi (232) bunun içinde kalır. Uzaylı en fazla x 320'ye kadar yürür (ağacın önü). `tests/world.test.js` her cephenin sokağın içinde olduğunu doğrular; yeni dükkân eklenirse `WORLD_WIDTH` genişletilir ve park buna göre sağa kaydırılır.
