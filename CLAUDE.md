@@ -4,8 +4,8 @@ Oyunlarımın ana sayfası: pixel art, gezilebilir bir mahalle. Dükkânlara tı
 Referans oyunlar: Tea House, Aquarium, Kedi Tamagotchi (zeytinlikraker.github.io altında).
 
 ## Durum
-- Aşama: Adım 6 tamam (HUD, alt bant, dükkân noktaları, ayar paneli, TR/EN, kayıt) + dekor apartman.
-- Sıradaki adım: Adım 7 (ses: lofi, yağmur, efektler).
+- Aşama: Adım 7 tamam (generatif lofi, yağmur sesi, efektler, hava durumu).
+- Sıradaki adım: Adım 8 (cozy detaylar: görsel yağmur, lambalar, yoldan geçenler, denge, README, GitHub Pages).
 
 ## Çalışma kuralları
 - Adım adım ilerlenir; her adım sonunda bu dosyadaki "Durum" güncellenir.
@@ -32,7 +32,7 @@ Referans oyunlar: Tea House, Aquarium, Kedi Tamagotchi (zeytinlikraker.github.io
 4. Aquarium cephesi (vitrinde canlı akvaryum). (tamam)
 5. Kedi Evi, "Coming soon" arsası, `data/games.js`, dükkâna tıklayınca oyuna gitme. (tamam)
 6. HUD ve alt bant, dükkân noktaları, ayar paneli, i18n (TR/EN), kayıt (`game_street_settings`). (tamam)
-7. Ses: generatif lofi, yağmur, adım ve kapı efektleri.
+7. Ses: generatif lofi, yağmur, adım ve kapı efektleri. (tamam)
 8. Cozy detaylar: lambalar ve ışık yansımaları, yoldan geçenler, hava (yağmur), denge, README, GitHub Pages kontrolü.
 
 ## Teknoloji
@@ -79,7 +79,7 @@ Referans oyunlar: Tea House, Aquarium, Kedi Tamagotchi (zeytinlikraker.github.io
 - `core/Settings.js`: `game_street_settings` anahtarı; alanlar `lang` (null = tarayıcı dilinden), `music`, `rain`, `sfx` (0-1), `muted`, `time` (`auto|day|dusk|night`), `lastGame`. `sanitize` geçersiz değeri varsayılana çevirir, `set` yalnız değişince kaydeder ve dinleyicilere haber verir. `main.js` `preBoot` içinde oluşturulup `game.registry`'ye konur (`settings`, `overlay`, `settingsPanel`).
 - `i18n/`: `t(key)`, `setLang`, `onLangChange`, `detectLang`. Eksik anahtar İngilizceye, o da yoksa anahtarın kendisine düşer. Dükkân metinleri `shop.<oyun id>.name|desc` (arsa için `shop.lot.*`). Yeni oyun eklerken `en.js` ve `tr.js` aynı anahtarlarla güncellenir (test kontrol eder).
 - Oyuna giderken `gameLink(game, lang)` `?lang=tr|en` ekler; oyunlar iki dilli olunca bu parametreyi okuyabilir.
-- `objects/Hud.js` (Phaser, sabit, depth 100): üstte müzik (`muted` aç/kapa), saat, EN|TR, ayar dişlisi; altta bant (y 428-480): dükkân noktaları, ad, "▶ ENTER/GİR" etiketi (yalnız oyun dükkânlarında) ve açıklama. Banda dokunmak odaktaki oyuna götürür; bir noktaya dokunmak uzaylıyı o dükkâna yürütür. HUD alanlarına dokunmak uzaylıyı yürütmez.
+- `objects/Hud.js` (Phaser, sabit, depth 100): üstte müzik (`muted` aç/kapa), saat, EN|TR, ayar dişlisi; altta bant (y 428-480): dükkân noktaları, ad, "▶ ENTER/GİR" etiketi (yalnız oyun dükkânlarında) ve açıklama. ENTER düğmesine ya da banda dokunmak odaktaki oyuna götürür; bir noktaya dokunmak uzaylıyı o dükkâna yürütür. HUD alanlarına dokunmak uzaylıyı yürütmez.
 - Odak: `systems/focus.js` `nearestShop` ekran merkezine en yakın dükkânı seçer (`StreetScene.update`).
 - Saat: `effectiveHour` (otomatik gerçek saat ya da ayardaki sabit saat), `formatClock`. Sabit saatler: gündüz 12:00, akşam 18:45, gece 23:00.
 - Ayar paneli HTML (`ui/SettingsPanel.js`, `ui/Overlay.js`, `ui/dom.js`): dil, müzik/yağmur/efekt sürgüleri (Adım 7'de sese bağlanacak), günün saati. Arka plana ya da Esc'e basınca kapanır.
@@ -97,3 +97,21 @@ Referans oyunlar: Tea House, Aquarium, Kedi Tamagotchi (zeytinlikraker.github.io
 ## Sokağın sonu
 - `art/facades/park.js` (dekor): x 272, top 90, 58x90; büyük ağaç, iki çalı ve üstlerinde küçük çiçekler. Sokağı görsel olarak kapatır; arsanın ötesine gidilemez.
 - Sağ sınır `WORLD_WIDTH = 330`: kamera aralığının ortalanabilir en sağı 240, arsanın merkezi (232) bunun içinde kalır. Uzaylı en fazla x 320'ye kadar yürür (ağacın önü). `tests/world.test.js` her cephenin sokağın içinde olduğunu doğrular; yeni dükkân eklenirse `WORLD_WIDTH` genişletilir ve park buna göre sağa kaydırılır.
+
+## Ses (Adım 7)
+- Hepsi Web Audio ile sentezlenir, dosya yok. Tarayıcı kuralı gereği ses ilk dokunuş/tuştan sonra başlar; sekme gizlenince durur (`audio/engine.js`).
+- Kanallar: `music` (lofi), `rain`, `sfx`; her biri ayardaki 0-1 değerin karesiyle ölçeklenir (`audio/mood.js` `volumeCurve`). `muted` ana kanalı kapatır ve lofi'yi durdurur. Sürgüler (ayar paneli) bunlara bağlı.
+- Lofi: `audio/lofi.js` sahneleme + `systems/music.js` saf mantık (BPM 72, 4 akor dizisi, her 4 ölçüde yenisi seçilir, sallantılı hi-hat, vinil çıtırtısı). `systems/random.js` tohumlu `rng` ile test edilir.
+- Ton: `brightnessFor({ dark, raining })` tuşların alçak geçiren filtresini gece ve yağmurda kısar (2600 Hz gündüz; gece -900, yağmurda -300).
+- Hava: `systems/weather.js` `isRaining(date)` saatlik tohumdan (~%30) deterministik; aynı saat içinde sabit. Yağmur sesi (`audio/ambience.js`) bu bayrakla yumuşakça açılıp kapanır; Adım 8'de görsel yağmur da aynı bayrağı kullanacak. Günün saati ayarı hava durumunu etkilemez, hava gerçek saate bağlıdır.
+- Efektler (`audio/sfx.js`): `step` (uzaylı adımı), `click` (HUD), `focus` (odak başka dükkâna geçince), `bell` (oyuna girerken; yönlendirme 280 ms gecikir ki zil duyulsun).
+- Test: `tests/audio.test.js` sahte AudioContext ile tüm sesleri ve lofi zamanlamasını çalıştırır (gerçek ses tarayıcıda duyulur).
+
+## Oyuna giriş (hata düzeltmesi)
+- `StreetScene.openGame`: `leaving` bayrağı çift gidişi önler; gidiş etkisiz kalırsa (engel, ağ hatası, tarayıcı Geri ile dönüş) takılı kalmasın diye 1.5 sn sonra ve `pageshow` (`persisted`, bfcache dönüşü) olunca sıfırlanır. Yönlendirme zil sesine bağlı değildir (zil `try/catch` içinde, yönlendirme önce zamanlanır).
+- Alt bandın sağındaki "▶ ENTER / GİR" artık çerçeveli gerçek bir düğmedir (`Hud.button`, 66x22, üzerine gelince açılır); "Yakında" arsasında gizlenir ve tıklanamaz. Bandın kendisine dokunmak da hâlâ odaktaki oyuna götürür.
+
+## Tarayıcıda deneme (sandbox)
+- Phaser npm'den (`phaser@3.60.0`, `dist/phaser.min.js`) alınır, `python3 -m http.server` ile klasör sunulur, Playwright + `/usr/bin/google-chrome` ile sayfa açılır. CDN adresi `page.route('**/cdn.jsdelivr.net/**')` ile yerel dosyaya yönlendirilir, oyun adresleri `page.route('**/zeytinlikraker.github.io/**')` ile yakalanır (HTTP 204 dönerse sayfa yerinde kalır, "gidiş etkisiz" senaryosunu taklit eder).
+- Canvas 360x480; sayfa koordinatı = canvas kutusu + oyun koordinatı * (kutu genişliği / 360). HUD: dükkân noktaları y 437, ENTER düğmesi (340, 453), dişli (342, 14), EN (268, 14), TR (306, 14), müzik (18, 14).
+- Not: dükkân cephelerine tıklamak oyuna gider; yürüme testi için yolun (y ~395) üstüne tıklanır.

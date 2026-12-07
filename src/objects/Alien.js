@@ -7,8 +7,10 @@ const FRAME_TIME = 0.14;
 const CYCLE = [ALIEN_FRAMES.walkA, ALIEN_FRAMES.idle, ALIEN_FRAMES.walkB, ALIEN_FRAMES.idle];
 
 export default class Alien {
-  constructor(scene, x, feetY, bounds) {
+  constructor(scene, x, feetY, bounds, onStep) {
     this.x = x;
+    this.onStep = onStep;
+    this.lastIndex = -1;
     this.bounds = bounds;
     this.target = null;
     this.elapsed = 0;
@@ -28,9 +30,13 @@ export default class Alien {
     this.sprite.x = this.x * PX;
     if (step.moving) {
       this.elapsed += dt;
-      this.sprite.setTexture(CYCLE[walkFrameIndex(this.elapsed, FRAME_TIME, CYCLE.length)]);
+      const index = walkFrameIndex(this.elapsed, FRAME_TIME, CYCLE.length);
+      this.sprite.setTexture(CYCLE[index]);
+      if (index !== this.lastIndex && CYCLE[index] !== ALIEN_FRAMES.idle) this.onStep?.();
+      this.lastIndex = index;
     } else {
       this.elapsed = 0;
+      this.lastIndex = -1;
       this.sprite.setTexture(ALIEN_FRAMES.idle);
     }
   }

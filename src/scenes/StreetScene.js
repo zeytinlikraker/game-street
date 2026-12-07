@@ -11,6 +11,7 @@ import { nearestShop } from '../systems/focus.js';
 import { WORLD_WIDTH, LEFT_PAD } from '../systems/world.js';
 import { setLang, onLangChange } from '../i18n/index.js';
 import Hud from '../objects/Hud.js';
+import { isRaining } from '../systems/weather.js';
 import { FACADES } from '../art/facades/index.js';
 
 const FAR_FACTOR = 0.5;
@@ -22,6 +23,8 @@ const KEY_SPEED = 6;
 const FOLLOW_LERP = 0.08;
 const WALK_MARGIN = 10;
 const ALIEN_FEET = 179;
+const ENTER_DELAY = 280;
+const LEAVE_RESET = 1500;
 
 const FAR_BLOCKS = [
   [0, 14, 76], [14, 10, 70], [24, 16, 80], [44, 12, 72], [56, 18, 78], [78, 12, 68],
@@ -46,6 +49,7 @@ export default class StreetScene extends Phaser.Scene {
     cam.setBounds(-LEFT_PAD * PX, 0, (WORLD_WIDTH + LEFT_PAD) * PX, HEIGHT);
     this.settings = this.registry.get('settings');
     this.settingsPanel = this.registry.get('settingsPanel');
+    this.audio = this.registry.get('audio');
     this.shops = FACADES.filter((f) => !f.decor).map((f) => {
       const game = gameForFacade(GAMES, f.id);
       return { id: game ? game.id : f.id, cx: f.x + f.width / 2, game };
@@ -61,7 +65,7 @@ export default class StreetScene extends Phaser.Scene {
     this.catHouseLife = new CatHouseLife(this);
     this.makeShopsClickable();
 
-    this.alien = new Alien(this, ART_WIDTH / 2, ALIEN_FEET, [WALK_MARGIN - LEFT_PAD, WORLD_WIDTH - WALK_MARGIN]);
+    this.alien = new Alien(this, ART_WIDTH / 2, ALIEN_FEET, [WALK_MARGIN - LEFT_PAD, WORLD_WIDTH - WALK_MARGIN], () => this.audio.step());
     this.following = true;
     cam.scrollX = this.alien.x * PX - WIDTH / 2;
 
@@ -88,6 +92,7 @@ export default class StreetScene extends Phaser.Scene {
       onLang: (lang) => this.settings.set('lang', lang),
       onDot: (i) => this.walkToShop(i),
       onEnter: (i) => this.openGame(this.shops[i].game),
+      onClick: () => this.audio.click(),
     });
     this.hud.setLang(this.settings.lang);
     this.hud.setMusicOn(!this.settings.get('muted'));
@@ -102,10 +107,15 @@ export default class StreetScene extends Phaser.Scene {
       if (key === 'muted') this.hud.setMusicOn(!value);
       if (key === 'time') this.applyTime();
     });
+    const onPageShow = (event) => {
+      if (event.persisted) this.leaving = false;
+    };
+    window.addEventListener('pageshow', onPageShow);
     const unsubLang = onLangChange(() => this.hud.refreshTexts());
     this.events.once('shutdown', () => {
       unsubSettings();
       unsubLang();
+      window.removeEventListener('pageshow', onPageShow);
     });
 
     this.applyTime();
@@ -127,9 +137,20 @@ export default class StreetScene extends Phaser.Scene {
   }
 
   openGame(game) {
-    if (!game) return;
+    if (!game || this.leaving) return;
+    this.leaving = true;
     this.settings.set('lastGame', game.id);
-    window.location.href = gameLink(game, this.settings.lang);
+    setTimeout(() => {
+      window.location.href = gameLink(game, this.settings.lang);
+    }, ENTER_DELAY);
+    setTimeout(() => {
+      this.leaving = false;
+    }, LEAVE_RESET);
+    try {
+      this.audio.bell();
+    } catch {
+      /* the bell is a nicety; going to the game must not depend on it */
+    }
   }
 
   walkToShop(index) {
@@ -142,6 +163,7 @@ export default class StreetScene extends Phaser.Scene {
     const { sky, dark } = skyAt(hour);
     const colors = scenePalette(dark);
     this.hud.setClock(formatClock(hour));
+    this.audio.setMood({ dark, raining: isRaining(new Date()) });
     this.hud.setPalette(colors);
 
     this.sky.clear();
@@ -191,6 +213,7 @@ export default class StreetScene extends Phaser.Scene {
     this.petShopLife.update(delta);
     const focus = nearestShop(cam.scrollX / PX + ART_WIDTH / 2, this.shops);
     if (focus !== this.focusIndex) {
+      if (this.focusIndex !== -1) this.audio.focus();
       this.focusIndex = focus;
       this.hud.setFocus(focus);
     }

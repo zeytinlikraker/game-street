@@ -4,6 +4,7 @@ import StreetScene from './scenes/StreetScene.js';
 import Settings, { safeStorage } from './core/Settings.js';
 import Overlay from './ui/Overlay.js';
 import SettingsPanel from './ui/SettingsPanel.js';
+import AudioEngine from './audio/engine.js';
 import { setLang, t } from './i18n/index.js';
 
 new Phaser.Game({
@@ -30,6 +31,9 @@ new Phaser.Game({
       game.registry.set('settings', settings);
       game.registry.set('overlay', overlay);
       game.registry.set('settingsPanel', new SettingsPanel(settings, overlay));
+      const audio = new AudioEngine(settings);
+      audio.listen();
+      game.registry.set('audio', audio);
     },
   },
   scene: [BootScene, StreetScene],
