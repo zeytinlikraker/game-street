@@ -4,6 +4,9 @@ import { skyAt, hourOf, mixColor } from '../core/clock.js';
 import Alien from '../objects/Alien.js';
 import TeaHouseLife from '../objects/TeaHouseLife.js';
 import PetShopLife from '../objects/PetShopLife.js';
+import CatHouseLife from '../objects/CatHouseLife.js';
+import { GAMES } from '../data/games.js';
+import { gameForFacade, gameLink, isTap } from '../systems/shops.js';
 import { FACADES } from '../art/facades/index.js';
 
 const WORLD_SCREENS = 3;
@@ -47,6 +50,8 @@ export default class StreetScene extends Phaser.Scene {
     this.facades = FACADES.map((f) => this.add.image(f.x * PX, f.top * PX, '__DEFAULT').setOrigin(0).setDepth(5));
     this.teaHouseLife = new TeaHouseLife(this);
     this.petShopLife = new PetShopLife(this);
+    this.catHouseLife = new CatHouseLife(this);
+    this.makeShopsClickable();
 
     this.alien = new Alien(this, ART_WIDTH / 2, ALIEN_FEET, [WALK_MARGIN, WORLD_WIDTH - WALK_MARGIN]);
     this.following = true;
@@ -70,6 +75,20 @@ export default class StreetScene extends Phaser.Scene {
 
     this.applyTime();
     this.time.addEvent({ delay: 30000, loop: true, callback: () => this.applyTime() });
+  }
+
+  makeShopsClickable() {
+    FACADES.forEach((f, i) => {
+      const game = gameForFacade(GAMES, f.id);
+      if (!game) return;
+      const { x, y, w, h } = f.hit;
+      this.facades[i].setInteractive(new Phaser.Geom.Rectangle(x * PX, y * PX, w * PX, h * PX), Phaser.Geom.Rectangle.Contains);
+      this.facades[i].input.cursor = 'pointer';
+      this.facades[i].on('pointerup', (pointer) => {
+        if (this.dragging || !isTap(pointer, DRAG_THRESHOLD)) return;
+        window.location.href = gameLink(game);
+      });
+    });
   }
 
   applyTime() {
@@ -107,6 +126,7 @@ export default class StreetScene extends Phaser.Scene {
     });
     this.teaHouseLife.setDark(dark);
     this.petShopLife.setDark(dark);
+    this.catHouseLife.setDark(dark);
   }
 
   update(_, delta) {

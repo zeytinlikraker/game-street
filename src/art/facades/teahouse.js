@@ -10,6 +10,7 @@ export const TEAHOUSE = {
   top: OY,
   width: 64,
   height: 120,
+  hit: { x: 0, y: 6, w: 64, h: 104 },
   chimney: { x: 49, y: 64 },
   kettle: { x: 18, y: 125 },
   draw(painter, ctx, dark) {

@@ -4,8 +4,8 @@ Oyunlarımın ana sayfası: pixel art, gezilebilir bir mahalle. Dükkânlara tı
 Referans oyunlar: Tea House, Aquarium, Kedi Tamagotchi (zeytinlikraker.github.io altında).
 
 ## Durum
-- Aşama: Adım 4 tamam (Aquarium cephesi, yüzen balıklar, kabarcıklar).
-- Sıradaki adım: Adım 5 (Kedi Evi, arsa, dükkâna tıklayınca oyuna gitme).
+- Aşama: Adım 5 tamam (Kedi Evi, "Coming soon" arsası, dükkâna tıklayınca oyuna gitme).
+- Sıradaki adım: Adım 6 (HUD, alt bant, ayar paneli, TR/EN).
 
 ## Çalışma kuralları
 - Adım adım ilerlenir; her adım sonunda bu dosyadaki "Durum" güncellenir.
@@ -30,7 +30,7 @@ Referans oyunlar: Tea House, Aquarium, Kedi Tamagotchi (zeytinlikraker.github.io
 2. Yeşil uzaylı: çizim, yürüme animasyonu, tıklanan yere gitme, kamera takibi. (tamam)
 3. Çay Evi cephesi. (tamam)
 4. Aquarium cephesi (vitrinde canlı akvaryum). (tamam)
-5. Kedi Evi, "Coming soon" arsası, `data/games.js`, dükkâna tıklayınca oyuna gitme.
+5. Kedi Evi, "Coming soon" arsası, `data/games.js`, dükkâna tıklayınca oyuna gitme. (tamam)
 6. HUD ve alt bant, dükkân noktaları, ayar paneli, i18n (TR/EN), kayıt (`game_street_settings`).
 7. Ses: generatif lofi, yağmur, adım ve kapı efektleri.
 8. Cozy detaylar: lambalar ve ışık yansımaları, yoldan geçenler, hava (yağmur), denge, README, GitHub Pages kontrolü.
@@ -66,3 +66,11 @@ Referans oyunlar: Tea House, Aquarium, Kedi Tamagotchi (zeytinlikraker.github.io
 - Balıklar `art/effects.js` içindeki `FISH_KINDS` ile üretilir (8x5, sağa bakar, sola giderken `flipX`); 4 balık, duvarlara çarpıp döner, hafif sinüs ile salınır. Mantık `systems/swim.js` (`stepSwim`, `bobOffset`; testli).
 - 3 kabarcık tank içinde yükselip silinir. Gece balıklara hafif soğuk tint verilir.
 - Çay Evi (2-66) ile Aquarium (64-130) çatıları birbirine değer; Kedi Evi x 136 civarında başlar.
+
+## Oyunlar ve tıklama
+- `data/games.js`: `{ id, facade, url }`. `facade` ilgili cephenin id'sidir (Aquarium'un cephesi `petshop`). Metinler (ad, açıklama) Adım 6'da i18n anahtarı olarak eklenecek.
+- Oyun cephelerinin `hit: { x, y, w, h }` alanı vardır (cephe dokusuna göre sanat pikseli); sahne bunu dikdörtgen tıklama alanı yapar, imleç `pointer` olur.
+- Dokunuş sürükleme değilse (`isTap`, eşik 4 piksel) `window.location.href = gameLink(game)` ile aynı sekmede açılır. `gameLink` dil verilirse `?lang=` ekler (Adım 6'da bağlanacak).
+- Yeni oyun: `data/games.js` kaydı, `art/facades/<ad>.js` (`hit` dahil) ve `art/facades/index.js` listesine ekleme, iki dilde ad/açıklama.
+- Kedi Evi: x 132, top 80, 52x100; penceresinde uyuyan kedi, yanında yükselen iki "z" (`objects/CatHouseLife.js`).
+- Arsa: x 200, top 100, 64x80; iskele, "COMING SOON" tabelası, çit, konilerle; iskele başında yanıp sönen kırmızı lamba. Tıklanmaz.

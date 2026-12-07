@@ -9,6 +9,7 @@ export const PETSHOP = {
   top: OY,
   width: 66,
   height: 120,
+  hit: { x: 0, y: 14, w: 66, h: 96 },
   tank: { x: 72, y: 110, w: 30, h: 31 },
   bubbles: [76, 88, 96],
   draw(painter, ctx, dark) {
