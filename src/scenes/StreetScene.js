@@ -1,6 +1,7 @@
 import { WIDTH, HEIGHT, PX, ART_WIDTH, ART_HEIGHT, canvasTexture } from '../art/pixel.js';
 import { PALETTE } from '../art/palette.js';
 import { skyAt, hourOf, mixColor } from '../core/clock.js';
+import Alien from '../objects/Alien.js';
 
 const WORLD_SCREENS = 3;
 const WORLD_WIDTH = ART_WIDTH * WORLD_SCREENS;
@@ -10,6 +11,9 @@ const ROAD_TOP = 180;
 const ROAD_BOTTOM = 214;
 const DRAG_THRESHOLD = 4;
 const KEY_SPEED = 6;
+const FOLLOW_LERP = 0.08;
+const WALK_MARGIN = 10;
+const ALIEN_FEET = 179;
 
 const FAR_BLOCKS = [
   [0, 14, 76], [14, 10, 70], [24, 16, 80], [44, 12, 72], [56, 18, 78], [78, 12, 68],
@@ -37,15 +41,24 @@ export default class StreetScene extends Phaser.Scene {
     this.far = this.add.image(0, 0, '__DEFAULT').setOrigin(0).setScrollFactor(FAR_FACTOR).setDepth(1);
     this.ground = this.add.image(0, 0, '__DEFAULT').setOrigin(0).setDepth(2);
 
+    this.alien = new Alien(this, ART_WIDTH / 2, ALIEN_FEET, [WALK_MARGIN, WORLD_WIDTH - WALK_MARGIN]);
+    this.following = true;
+    cam.scrollX = this.alien.x * PX - WIDTH / 2;
+
     this.keys = this.input.keyboard.addKeys({ left: 'LEFT', right: 'RIGHT', a: 'A', d: 'D' });
     this.input.on('pointermove', (pointer) => {
       if (!pointer.isDown) return;
       if (Math.abs(pointer.x - pointer.downX) < DRAG_THRESHOLD && !this.dragging) return;
       this.dragging = true;
+      this.following = false;
       cam.scrollX -= (pointer.x - pointer.prevPosition.x) / cam.zoom;
     });
-    this.input.on('pointerup', () => {
+    this.input.on('pointerup', (pointer) => {
+      const wasDrag = this.dragging;
       this.dragging = false;
+      if (wasDrag || this.input.hitTestPointer(pointer).length) return;
+      this.alien.walkTo(pointer.worldX / PX);
+      this.following = true;
     });
 
     this.applyTime();
@@ -81,10 +94,18 @@ export default class StreetScene extends Phaser.Scene {
     this.ground.setTexture('ground');
   }
 
-  update() {
+  update(_, delta) {
     const cam = this.cameras.main;
     const { left, right, a, d } = this.keys;
-    if (left.isDown || a.isDown) cam.scrollX -= KEY_SPEED;
-    if (right.isDown || d.isDown) cam.scrollX += KEY_SPEED;
+    const dir = (right.isDown || d.isDown ? 1 : 0) - (left.isDown || a.isDown ? 1 : 0);
+    if (dir !== 0) {
+      cam.scrollX += dir * KEY_SPEED;
+      this.following = false;
+    }
+    this.alien.update(delta);
+    if (this.following) {
+      const wanted = this.alien.x * PX - WIDTH / 2;
+      cam.scrollX += (wanted - cam.scrollX) * FOLLOW_LERP;
+    }
   }
 }

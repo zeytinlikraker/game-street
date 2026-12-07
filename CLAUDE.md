@@ -4,8 +4,8 @@ Oyunlarımın ana sayfası: pixel art, gezilebilir bir mahalle. Dükkânlara tı
 Referans oyunlar: Tea House, Aquarium, Kedi Tamagotchi (zeytinlikraker.github.io altında).
 
 ## Durum
-- Aşama: Adım 1 tamam (iskelet, gerçek saate bağlı gökyüzü, kaydırılabilir boş sokak).
-- Sıradaki adım: Adım 2 (yeşil uzaylı ve yürüme).
+- Aşama: Adım 2 tamam (yeşil uzaylı, yürüme, kamera takibi).
+- Sıradaki adım: Adım 3 (Çay Evi cephesi).
 
 ## Çalışma kuralları
 - Adım adım ilerlenir; her adım sonunda bu dosyadaki "Durum" güncellenir.
@@ -27,7 +27,7 @@ Referans oyunlar: Tea House, Aquarium, Kedi Tamagotchi (zeytinlikraker.github.io
 
 ## Adımlar
 1. İskelet + sokak sahnesi: gerçek saatli gökyüzü, uzak silüet, kaldırım ve yol, kaydırma. (tamam)
-2. Yeşil uzaylı: çizim, yürüme animasyonu, tıklanan yere gitme, kamera takibi.
+2. Yeşil uzaylı: çizim, yürüme animasyonu, tıklanan yere gitme, kamera takibi. (tamam)
 3. Çay Evi cephesi.
 4. Pet Shop cephesi (vitrinde canlı akvaryum).
 5. Kedi Evi, "Coming soon" arsası, `data/games.js`, dükkâna tıklayınca oyuna gitme.
@@ -46,3 +46,9 @@ Referans oyunlar: Tea House, Aquarium, Kedi Tamagotchi (zeytinlikraker.github.io
 - Zaman: `core/clock.js` saf fonksiyonlar (`skyAt`, `hourOf`, `mixColor`); sahne 30 sn'de bir `applyTime()` ile yeniden boyar.
 - Zemin paleti `StreetScene.scenePalette`: gün, akşam ve gece paletleri arasında karanlık oranına göre karışır.
 - Sokak düzeni (sanat pikseli): kaldırım 170-180, yol 180-214, alt bant 214-240.
+
+## Uzaylı notları
+- `art/alien.js` üç kare üretir (`alien-idle`, `alien-walk-a`, `alien-walk-b`, 16x22 sanat pikseli, sağa bakar; sola giderken `flipX`). Kareler BootScene'de oluşur.
+- `objects/Alien.js`: hız 42 sanat pikseli/sn, yürüme döngüsü walkA-idle-walkB-idle (0.14 sn). Ayakları y 179'da (kaldırım).
+- `systems/walk.js` saf: `clampTarget`, `stepToward`, `walkFrameIndex` (testli).
+- Sahnede boş bir yere dokunmak (ya da tıklamak) uzaylıyı oraya yürütür ve kamera onu yumuşakça takip eder. Sürüklemek ya da ok tuşları takibi keser, sonraki dokunuşla geri gelir. Etkileşimli nesne (dükkân) üstündeki dokunuş yürümeyi tetiklemez (`hitTestPointer`).
