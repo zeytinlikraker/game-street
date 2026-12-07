@@ -2,6 +2,8 @@ import { WIDTH, HEIGHT, PX, ART_WIDTH, ART_HEIGHT, canvasTexture } from '../art/
 import { PALETTE } from '../art/palette.js';
 import { skyAt, hourOf, mixColor } from '../core/clock.js';
 import Alien from '../objects/Alien.js';
+import TeaHouseLife from '../objects/TeaHouseLife.js';
+import { FACADES } from '../art/facades/index.js';
 
 const WORLD_SCREENS = 3;
 const WORLD_WIDTH = ART_WIDTH * WORLD_SCREENS;
@@ -40,6 +42,9 @@ export default class StreetScene extends Phaser.Scene {
     this.sky = this.add.graphics().setScrollFactor(0).setDepth(0);
     this.far = this.add.image(0, 0, '__DEFAULT').setOrigin(0).setScrollFactor(FAR_FACTOR).setDepth(1);
     this.ground = this.add.image(0, 0, '__DEFAULT').setOrigin(0).setDepth(2);
+
+    this.facades = FACADES.map((f) => this.add.image(f.x * PX, f.top * PX, '__DEFAULT').setOrigin(0).setDepth(5));
+    this.teaHouseLife = new TeaHouseLife(this);
 
     this.alien = new Alien(this, ART_WIDTH / 2, ALIEN_FEET, [WALK_MARGIN, WORLD_WIDTH - WALK_MARGIN]);
     this.following = true;
@@ -92,6 +97,13 @@ export default class StreetScene extends Phaser.Scene {
       for (let x = 4; x < WORLD_WIDTH; x += 22) rect(x, 197, 11, 1, colors.lane);
     });
     this.ground.setTexture('ground');
+
+    FACADES.forEach((f, i) => {
+      const key = `facade-${f.id}`;
+      canvasTexture(this, key, f.width, f.height, (painter, ctx) => f.draw(painter, ctx, dark));
+      this.facades[i].setTexture(key);
+    });
+    this.teaHouseLife.setDark(dark);
   }
 
   update(_, delta) {

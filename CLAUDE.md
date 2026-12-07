@@ -4,8 +4,8 @@ Oyunlarımın ana sayfası: pixel art, gezilebilir bir mahalle. Dükkânlara tı
 Referans oyunlar: Tea House, Aquarium, Kedi Tamagotchi (zeytinlikraker.github.io altında).
 
 ## Durum
-- Aşama: Adım 2 tamam (yeşil uzaylı, yürüme, kamera takibi).
-- Sıradaki adım: Adım 3 (Çay Evi cephesi).
+- Aşama: Adım 3 tamam (Çay Evi cephesi, duman ve buhar).
+- Sıradaki adım: Adım 4 (Pet Shop cephesi).
 
 ## Çalışma kuralları
 - Adım adım ilerlenir; her adım sonunda bu dosyadaki "Durum" güncellenir.
@@ -28,7 +28,7 @@ Referans oyunlar: Tea House, Aquarium, Kedi Tamagotchi (zeytinlikraker.github.io
 ## Adımlar
 1. İskelet + sokak sahnesi: gerçek saatli gökyüzü, uzak silüet, kaldırım ve yol, kaydırma. (tamam)
 2. Yeşil uzaylı: çizim, yürüme animasyonu, tıklanan yere gitme, kamera takibi. (tamam)
-3. Çay Evi cephesi.
+3. Çay Evi cephesi. (tamam)
 4. Pet Shop cephesi (vitrinde canlı akvaryum).
 5. Kedi Evi, "Coming soon" arsası, `data/games.js`, dükkâna tıklayınca oyuna gitme.
 6. HUD ve alt bant, dükkân noktaları, ayar paneli, i18n (TR/EN), kayıt (`game_street_settings`).
@@ -52,3 +52,11 @@ Referans oyunlar: Tea House, Aquarium, Kedi Tamagotchi (zeytinlikraker.github.io
 - `objects/Alien.js`: hız 42 sanat pikseli/sn, yürüme döngüsü walkA-idle-walkB-idle (0.14 sn). Ayakları y 179'da (kaldırım).
 - `systems/walk.js` saf: `clampTarget`, `stepToward`, `walkFrameIndex` (testli).
 - Sahnede boş bir yere dokunmak (ya da tıklamak) uzaylıyı oraya yürütür ve kamera onu yumuşakça takip eder. Sürüklemek ya da ok tuşları takibi keser, sonraki dokunuşla geri gelir. Etkileşimli nesne (dükkân) üstündeki dokunuş yürümeyi tetiklemez (`hitTestPointer`).
+
+## Cephe notları
+- Her cephe `art/facades/<ad>.js` içinde `{ id, x, top, width, height, draw(painter, ctx, dark) }` nesnesidir; `x` dünya, `top` ekran sanat pikselidir. `art/facades/index.js` listeye ekler, sahne her `applyTime()` çağrısında hepsini yeniden boyar (`dark` 0 gündüz, 1 gece; renkler `mixColor` ile karışır).
+- Cephe çiziminde önizlemedeki mutlak koordinatlar kullanılır; dosyanın başındaki `OX`/`OY` ile yerel koordinata çevrilir. Yükseklik en fazla 180 (kaldırımın alt kenarı), gece pencere ışığı kaldırıma düşer.
+- `painter.rect(x, y, w, h, renk, alfa)` artık alfa alır.
+- Canlı parçalar ayrı nesnedir: `objects/TeaHouseLife.js` (baca dumanı 3 puf, demlik buharı 2 şerit; depth 6). Dokular `art/effects.js` içinde (`puff`, `steam`).
+- Çay Evi: x 2, top 60, 64x120; baca (49, 64), demlik (18, 125). Tabela metni "TEA HOUSE" sabit (marka).
+- Cepheleri tarayıcısız görmek için `node-canvas` ile `draw` çağrılıp PNG'ye dökülebilir (`createPainter(ctx)`).
