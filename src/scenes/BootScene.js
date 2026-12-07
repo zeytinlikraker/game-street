@@ -1,5 +1,5 @@
 import { makeAlienTextures } from '../art/alien.js';
-import { makeEffectTextures } from '../art/effects.js';
+import { makeEffectTextures, makeFishTextures } from '../art/effects.js';
 
 export default class BootScene extends Phaser.Scene {
   constructor() {
@@ -9,6 +9,7 @@ export default class BootScene extends Phaser.Scene {
   create() {
     makeAlienTextures(this);
     makeEffectTextures(this);
+    makeFishTextures(this);
     this.scene.start('Street');
   }
 }

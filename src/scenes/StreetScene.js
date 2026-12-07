@@ -3,6 +3,7 @@ import { PALETTE } from '../art/palette.js';
 import { skyAt, hourOf, mixColor } from '../core/clock.js';
 import Alien from '../objects/Alien.js';
 import TeaHouseLife from '../objects/TeaHouseLife.js';
+import PetShopLife from '../objects/PetShopLife.js';
 import { FACADES } from '../art/facades/index.js';
 
 const WORLD_SCREENS = 3;
@@ -45,6 +46,7 @@ export default class StreetScene extends Phaser.Scene {
 
     this.facades = FACADES.map((f) => this.add.image(f.x * PX, f.top * PX, '__DEFAULT').setOrigin(0).setDepth(5));
     this.teaHouseLife = new TeaHouseLife(this);
+    this.petShopLife = new PetShopLife(this);
 
     this.alien = new Alien(this, ART_WIDTH / 2, ALIEN_FEET, [WALK_MARGIN, WORLD_WIDTH - WALK_MARGIN]);
     this.following = true;
@@ -104,6 +106,7 @@ export default class StreetScene extends Phaser.Scene {
       this.facades[i].setTexture(key);
     });
     this.teaHouseLife.setDark(dark);
+    this.petShopLife.setDark(dark);
   }
 
   update(_, delta) {
@@ -115,6 +118,7 @@ export default class StreetScene extends Phaser.Scene {
       this.following = false;
     }
     this.alien.update(delta);
+    this.petShopLife.update(delta);
     if (this.following) {
       const wanted = this.alien.x * PX - WIDTH / 2;
       cam.scrollX += (wanted - cam.scrollX) * FOLLOW_LERP;

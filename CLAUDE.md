@@ -4,8 +4,8 @@ Oyunlarımın ana sayfası: pixel art, gezilebilir bir mahalle. Dükkânlara tı
 Referans oyunlar: Tea House, Aquarium, Kedi Tamagotchi (zeytinlikraker.github.io altında).
 
 ## Durum
-- Aşama: Adım 3 tamam (Çay Evi cephesi, duman ve buhar).
-- Sıradaki adım: Adım 4 (Pet Shop cephesi).
+- Aşama: Adım 4 tamam (Aquarium cephesi, yüzen balıklar, kabarcıklar).
+- Sıradaki adım: Adım 5 (Kedi Evi, arsa, dükkâna tıklayınca oyuna gitme).
 
 ## Çalışma kuralları
 - Adım adım ilerlenir; her adım sonunda bu dosyadaki "Durum" güncellenir.
@@ -22,14 +22,14 @@ Referans oyunlar: Tea House, Aquarium, Kedi Tamagotchi (zeytinlikraker.github.io
 - Gerçek saate göre gündüz / şafak / akşam / gece.
 - Lofi müzik: generatif, Web Audio. Müzik, yağmur ve efekt ses seviyeleri ayrı.
 - TR / EN seçeneği; oyun metinleri `data/games.js` içinde yalnız i18n anahtarı. Eksik anahtar İngilizceye düşer.
-- Dükkânlar: Çay Evi (Tea House), Pet Shop (Aquarium), Kedi Evi (Kedi Tamagotchi), sonunda "Coming soon" arsası. Yeni oyun = `data/games.js` kaydı + `art/facades/` çizimi + iki dilde ad ve açıklama.
-- Önizleme: sol Çay Evi, orta Pet Shop (vitrinde akvaryum), sağda yarım Kedi Evi; alt bantta dükkân adı, "Tap to enter" ve dükkân noktaları; üstte müzik, saat, EN|TR ve ayar.
+- Dükkânlar: Çay Evi (Tea House), Aquarium, Kedi Evi (Kedi Tamagotchi), sonunda "Coming soon" arsası. Yeni oyun = `data/games.js` kaydı + `art/facades/` çizimi + iki dilde ad ve açıklama.
+- Önizleme: sol Çay Evi, orta Aquarium (vitrinde akvaryum), sağda yarım Kedi Evi; alt bantta dükkân adı, "Tap to enter" ve dükkân noktaları; üstte müzik, saat, EN|TR ve ayar.
 
 ## Adımlar
 1. İskelet + sokak sahnesi: gerçek saatli gökyüzü, uzak silüet, kaldırım ve yol, kaydırma. (tamam)
 2. Yeşil uzaylı: çizim, yürüme animasyonu, tıklanan yere gitme, kamera takibi. (tamam)
 3. Çay Evi cephesi. (tamam)
-4. Pet Shop cephesi (vitrinde canlı akvaryum).
+4. Aquarium cephesi (vitrinde canlı akvaryum). (tamam)
 5. Kedi Evi, "Coming soon" arsası, `data/games.js`, dükkâna tıklayınca oyuna gitme.
 6. HUD ve alt bant, dükkân noktaları, ayar paneli, i18n (TR/EN), kayıt (`game_street_settings`).
 7. Ses: generatif lofi, yağmur, adım ve kapı efektleri.
@@ -60,3 +60,9 @@ Referans oyunlar: Tea House, Aquarium, Kedi Tamagotchi (zeytinlikraker.github.io
 - Canlı parçalar ayrı nesnedir: `objects/TeaHouseLife.js` (baca dumanı 3 puf, demlik buharı 2 şerit; depth 6). Dokular `art/effects.js` içinde (`puff`, `steam`).
 - Çay Evi: x 2, top 60, 64x120; baca (49, 64), demlik (18, 125). Tabela metni "TEA HOUSE" sabit (marka).
 - Cepheleri tarayıcısız görmek için `node-canvas` ile `draw` çağrılıp PNG'ye dökülebilir (`createPainter(ctx)`).
+
+## Aquarium dükkânı notları
+- Dükkân adı "Aquarium" (tabela "AQUARIUM"); dosya ve sınıf adları `petshop` / `PetShopLife` olarak kaldı. `art/facades/petshop.js`: x 64, top 60, 66x120. Akvaryum suyu (30x31, sol üst 72,110) cephe dokusunda statik; balıklar ve kabarcıklar `objects/PetShopLife.js` içinde canlı (depth 6).
+- Balıklar `art/effects.js` içindeki `FISH_KINDS` ile üretilir (8x5, sağa bakar, sola giderken `flipX`); 4 balık, duvarlara çarpıp döner, hafif sinüs ile salınır. Mantık `systems/swim.js` (`stepSwim`, `bobOffset`; testli).
+- 3 kabarcık tank içinde yükselip silinir. Gece balıklara hafif soğuk tint verilir.
+- Çay Evi (2-66) ile Aquarium (64-130) çatıları birbirine değer; Kedi Evi x 136 civarında başlar.
