@@ -122,3 +122,33 @@ Referans oyunlar: Tea House, Aquarium, Kedi Tamagotchi (zeytinlikraker.github.io
 - Yoldan geçenler (systems/passersby.js, objects/Passersby.js, art/people.js): MAX 2, %22 kedi, yağmurda şemsiye.
 - Test: tests/weather-visuals.test.js (66 test geçti). Tarayıcıda gündüz/gece/yağmur ekran görüntüleri hatasız.
 - Açık: repo adı, oyunların ?lang= desteği.
+
+## Oyunlar projeye alındı (2026-12-07)
+- Üç oyunun kopyası `games/tea-house`, `games/aquarium`, `games/kedi-tamagotchi` altında (kaynak: `C:\dev\Tea House`, `C:\dev\Aquarium`, `C:\dev\kedi-tamagotchi`; orijinallere dokunulmadı, CLAUDE.md/README/.gitignore/package.json kopyalanmadı). Kopyalar kendi başına çalışır; tek değişiklik: her `index.html`'e `shared/back.js` satırı.
+- `shared/back.js`: sol üst köşede küçük "Game Street'e dön" düğmesi (opaklık .45, hover'da 1). Esc kullanılmaz (Aquarium paneli Esc ile kapanıyor).
+- `src/data/games.js` artık göreli adresler kullanır (`games/<id>/`), `gameLink` göreli adresle çalışır, `?lang=` eklenir. Test: sayfa dosyasının var olduğunu da denetler.
+- Aynı origin (zeytinlikraker.github.io) üzerinde kayıt anahtarları aynı: Tea House `cay_evi_*`, Aquarium `aquarium_*`, Kedi `kedi_*`/SAVE_KEY. Eski adreslerdeki ilerleme kopyalarla paylaşılır.
+- Farklar: Kedi Tamagotchi 480x360 yatay, DOM ağırlıklı (stat çubukları, butonlar, Google Fonts `Press Start 2P`), yalnız Türkçe, kodda yinelenen dosyalar var (`scenes/SoundManager.js`, `scenes/CatSprite.js`, `scenes/StatsUI.js` ile `audio/`, `sprites/`, `ui/` kopyaları). Tea House ve Aquarium yalnız İngilizce (`i18n/en.js`).
+- Sıradaki fikir: masaüstü pencere (Electron, her zaman üstte, 360x480); Kedi için pencere boyutu değişimi veya yeniden düzen gerekir.
+- Test: kök `node --test` oyunların `tests/` klasörlerini de çalıştırır (176 test geçti).
+
+## SIRADAKİ İŞ: Kedi Tamagotchi'yi diğer oyunlara uydurmak (yeni oturumda başlanacak)
+Hedef: `games/kedi-tamagotchi` Tea House / Aquarium ile aynı biçimde olsun: 360x480 dikey tuval, PX=2 sanat pikseli, sistem fontu (Google Fonts `Press Start 2P` yok), HUD ve butonlar Phaser içinde (DOM değil), Overlay/SettingsPanel/Settings/i18n yapısı, 30 fps, `audio.noAudio`, `input.windowEvents:false`, `Scale.FIT`. Masaüstü pencere fikri için (hep üstte, yanda açık) ekran 360x480 sabit olmalı. Orijinal repo `C:\dev\kedi-tamagotchi` değişmez; çalışma yalnız bu projedeki kopyada.
+
+Mevcut durum (`games/kedi-tamagotchi`):
+- 480x360 yatay, FIT. Eski mimari: `src/scenes/` içinde 17 sahne (Boot 64 KB doku üretimi, Intro, Game 43 KB, GameSelect, IdCard, Wardrobe, 11 mini oyun: Bird, Dream, Fish, Fly, Loot, Memory, Milk, Mouse, Tetris, Word, Yarn).
+- Kodda yinelenen dosyalar var: `scenes/SoundManager.js` ve `audio/SoundManager.js`, `scenes/CatSprite.js` ve `sprites/CatSprite.js`, `scenes/StatsUI.js` ve `ui/StatsUI.js`. Hangisinin import edildiği kontrol edilip kullanılmayanlar silinmeli (silme aracı yok: önce kullanılmayanı boş bırakmak yerine kopyayı dışarıda bırak, yeni yapıyı yeniden kur).
+- HUD DOM'da: `index.html` içinde `#cat-name-display`, `#custom-name-input`, `#stats-overlay` (5 çubuk: hunger, happiness, energy, cleanliness, fun), `#action-buttons` (feed, pet, play, sleep, bath, wake, medicine), `#mute-row` (bgm, sfx, wardrobe, reset), `#status-message`. `GameScene` bu elemanlara `getElementById` ile bağlı.
+- Kayıt: `localStorage` SAVE_KEY (GameScene içinde), `kedi_bgm_muted`, `kedi_sfx_muted`. Eski kayıtlar bozulmamalı (aynı origin'de orijinal oyunla paylaşılıyor).
+- Oyun şu an yalnız Türkçe. Tea House ve Aquarium yalnız İngilizce: üçüne de `i18n/tr.js` + `?lang=` okuma eklenecek (Game Street dili `?lang=tr|en` olarak gönderiyor).
+- Emoji ikonlar (🍖💖 vb.) sistem emojisine bağlı: pixel ikonlarla değiştirilmeli.
+
+Önerilen adımlar (her adımda onay):
+1. Kedi koduna ve kayıt şemasına bakıp ne korunacağını belirle (kedi çizimi, mini oyun mantıkları, kayıt). Mini oyunların hangi koordinat sistemine bağlı olduğunu çıkar (çoğu 480x360 sabit).
+2. Tuvali 360x480 yap: Game sahnesini dikey düzene çevir (kedi ortada, üstte durum çubukları, altta aksiyon butonları), HUD'u Phaser içine al, DOM elemanlarını kaldır. Tea House'un `HudControls`/`Button`/`Overlay` kalıplarını örnek al.
+3. Mini oyunları 360x480'e uyarla (tek tek; ölçekleme yerine yeniden yerleşim).
+4. Ses/ayarlar: Tea House/Aquarium `Settings` + `AudioEngine` kalıbı; müzik ve efekt ayrı açılıp kapanır (Game Street'te de böyle).
+5. TR/EN: üç oyun için `i18n` ve `?lang=`.
+6. Test + tarayıcı doğrulaması, README/CLAUDE.md güncelle.
+
+Doğrulama tarifi (sandbox): `/tmp/phaser` içinde `npm i phaser@3.60.0`, `python3 -m http.server 8765` ile proje klasörü, Playwright (python) + `/usr/bin/google-chrome`, `**/cdn.jsdelivr.net/**` isteğini yerel `phaser.min.js`'e yönlendir, `**/fonts.googleapis.com/**` boş CSS dön. Sayfa adresi `http://localhost:8765/games/kedi-tamagotchi/index.html`, görünüm 376x496.

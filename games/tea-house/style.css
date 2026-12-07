@@ -1,0 +1,286 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: #15131c;
+  font-family: ui-monospace, Consolas, "Courier New", monospace;
+}
+
+#game-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+}
+
+#game-container {
+  width: 100%;
+  height: 100%;
+}
+
+#game-container canvas {
+  image-rendering: pixelated;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 12, 20, 0.55);
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+.panel {
+  width: min(300px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: #3d2f35;
+  border: 3px solid #7d5a47;
+  box-shadow: 0 0 0 3px #2a2030;
+  color: #e8dcc2;
+  font-size: 13px;
+}
+
+.panel h2 {
+  font-size: 15px;
+  text-align: center;
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.setting input {
+  accent-color: #c9a45c;
+}
+
+.setting select {
+  background: #2a2030;
+  color: #e8dcc2;
+  border: 2px solid #7d5a47;
+  padding: 4px;
+  font: inherit;
+}
+
+.setting-range input {
+  width: 55%;
+}
+
+.setting-checkbox input {
+  width: 16px;
+  height: 16px;
+}
+
+.panel button {
+  padding: 8px;
+  font: inherit;
+  color: inherit;
+  background: #63453a;
+  border: 2px solid #4a2f2d;
+  cursor: pointer;
+}
+
+.panel button:hover {
+  background: #7d5a47;
+}
+
+.panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.panel h2,
+.panel > button {
+  flex-shrink: 0;
+}
+
+.recipe {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 5px;
+  padding: 8px;
+  background: #33272f;
+  border: 2px solid #5a3f33;
+  font-size: 12px;
+}
+
+.recipe-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.swatch {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #e8dcc2;
+  border-radius: 50%;
+}
+
+.recipe-name {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 4px;
+  font: inherit;
+  font-weight: bold;
+  color: inherit;
+  background: transparent;
+  border: 1px dashed transparent;
+}
+
+.recipe-name::placeholder {
+  color: #e8dcc2;
+}
+
+.recipe-name:hover,
+.recipe-name:focus {
+  border-color: #a9806a;
+  outline: none;
+}
+
+.recipe-tags {
+  color: #d9b86f;
+}
+
+.recipe-meta,
+.recipe-empty {
+  color: #b7a79a;
+}
+
+.panel .star {
+  padding: 0 6px;
+  font-size: 18px;
+  color: #d9b86f;
+  background: transparent;
+  border: none;
+}
+
+.panel .make {
+  align-self: flex-end;
+  padding: 5px 10px;
+}
+
+.panel h3 {
+  flex-shrink: 0;
+  padding-bottom: 3px;
+  font-size: 13px;
+  color: #d9b86f;
+  border-bottom: 2px solid #5a3f33;
+}
+
+.shop-coins {
+  text-align: center;
+  color: #b7a79a;
+}
+
+.shop .panel {
+  width: min(440px, calc(100% - 8px));
+  padding: 12px;
+}
+
+.shop .panel-body {
+  gap: 8px;
+}
+
+.shop-grid {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.panel .item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  font-size: 12px;
+  text-align: left;
+  background: #4a373a;
+  border-color: #5a3f33;
+}
+
+.panel .item:hover:enabled {
+  background: #63453a;
+}
+
+.panel .item:disabled {
+  cursor: default;
+  background: #33272f;
+}
+
+.panel .item.selected {
+  border-color: #c9a45c;
+}
+
+.panel .item.too-dear {
+  opacity: 0.55;
+}
+
+.item-picture {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+}
+
+.item-picture img {
+  max-width: 40px;
+  max-height: 38px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.item-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.item-note {
+  font-size: 10px;
+  color: #b7a79a;
+}
+
+.item-action {
+  margin-top: 2px;
+  font-size: 11px;
+  color: #d9b86f;
+}
+
+.panel .test-coins {
+  flex-shrink: 0;
+  align-self: center;
+  padding: 4px 10px;
+  font-size: 11px;
+  border-style: dashed;
+  border-color: #c9a45c;
+}

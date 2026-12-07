@@ -1,5 +1,5 @@
 export const GAMES = [
-  { id: 'teahouse', facade: 'teahouse', url: 'https://zeytinlikraker.github.io/Tea-House/' },
-  { id: 'aquarium', facade: 'petshop', url: 'https://zeytinlikraker.github.io/Aquarium/' },
-  { id: 'cathouse', facade: 'cathouse', url: 'https://zeytinlikraker.github.io/kedi-tamagotchi/' },
+  { id: 'teahouse', facade: 'teahouse', url: 'games/tea-house/' },
+  { id: 'aquarium', facade: 'petshop', url: 'games/aquarium/' },
+  { id: 'cathouse', facade: 'cathouse', url: 'games/kedi-tamagotchi/' },
 ];

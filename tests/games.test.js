@@ -1,16 +1,18 @@
 import test from 'node:test';
+import { existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { GAMES } from '../src/data/games.js';
 import { FACADES } from '../src/art/facades/index.js';
 import { gameForFacade, gameLink, isTap } from '../src/systems/shops.js';
 
-test('every game points at an existing facade and an https url', () => {
+test('every game points at an existing facade and a bundled game page', () => {
   const ids = new Set();
   GAMES.forEach((g) => {
     assert.ok(!ids.has(g.id));
     ids.add(g.id);
     assert.ok(FACADES.some((f) => f.id === g.facade));
-    assert.match(g.url, /^https:\/\//);
+    assert.match(g.url, /^games\/[a-z-]+\/$/);
+    assert.ok(existsSync(new URL(`../${g.url}index.html`, import.meta.url)), `${g.url}index.html is missing`);
   });
 });
 
