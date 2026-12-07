@@ -44,3 +44,15 @@ export function skyAt(hour) {
 export function isDark(hour) {
   return skyAt(hour).dark >= 0.5;
 }
+
+export const TIME_HOURS = { day: 12, dusk: 18.75, night: 23 };
+
+export function effectiveHour(date, mode) {
+  return mode in TIME_HOURS ? TIME_HOURS[mode] : hourOf(date);
+}
+
+export function formatClock(hour) {
+  const total = Math.round(hour * 60) % 1440;
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${pad(Math.floor(total / 60))}:${pad(total % 60)}`;
+}

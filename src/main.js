@@ -1,6 +1,10 @@
 import { WIDTH, HEIGHT } from './art/pixel.js';
 import BootScene from './scenes/BootScene.js';
 import StreetScene from './scenes/StreetScene.js';
+import Settings, { safeStorage } from './core/Settings.js';
+import Overlay from './ui/Overlay.js';
+import SettingsPanel from './ui/SettingsPanel.js';
+import { setLang, t } from './i18n/index.js';
 
 new Phaser.Game({
   type: Phaser.AUTO,
@@ -15,6 +19,18 @@ new Phaser.Game({
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
+  },
+  callbacks: {
+    preBoot: (game) => {
+      const settings = new Settings(safeStorage(), navigator.language);
+      setLang(settings.lang);
+      document.documentElement.lang = settings.lang;
+      document.title = t('game.title');
+      const overlay = new Overlay(document.getElementById('game-wrapper'));
+      game.registry.set('settings', settings);
+      game.registry.set('overlay', overlay);
+      game.registry.set('settingsPanel', new SettingsPanel(settings, overlay));
+    },
   },
   scene: [BootScene, StreetScene],
 });

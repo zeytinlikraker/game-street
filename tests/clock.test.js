@@ -41,3 +41,26 @@ test('isDark splits day from evening', () => {
   assert.equal(isDark(12), false);
   assert.equal(isDark(22), true);
 });
+
+import { effectiveHour, formatClock, TIME_HOURS } from '../src/core/clock.js';
+
+test('effectiveHour follows the real time in auto mode and fixed hours otherwise', () => {
+  const date = new Date(2026, 0, 1, 9, 15);
+  assert.equal(effectiveHour(date, 'auto'), 9.25);
+  assert.equal(effectiveHour(date, 'night'), TIME_HOURS.night);
+  assert.equal(effectiveHour(date, 'day'), TIME_HOURS.day);
+});
+
+test('formatClock pads hours and minutes', () => {
+  assert.equal(formatClock(9.25), '09:15');
+  assert.equal(formatClock(18.75), '18:45');
+  assert.equal(formatClock(0), '00:00');
+  assert.equal(formatClock(23.999), '00:00');
+});
+
+test('the fixed time modes land in the intended phases', () => {
+  assert.equal(skyAt(TIME_HOURS.day).dark, 0);
+  assert.equal(skyAt(TIME_HOURS.night).dark, 1);
+  const dusk = skyAt(TIME_HOURS.dusk).dark;
+  assert.ok(dusk > 0.4 && dusk < 1);
+});

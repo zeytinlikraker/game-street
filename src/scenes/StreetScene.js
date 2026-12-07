@@ -1,16 +1,18 @@
 import { WIDTH, HEIGHT, PX, ART_WIDTH, ART_HEIGHT, canvasTexture } from '../art/pixel.js';
 import { PALETTE } from '../art/palette.js';
-import { skyAt, hourOf, mixColor } from '../core/clock.js';
+import { skyAt, effectiveHour, formatClock, mixColor } from '../core/clock.js';
 import Alien from '../objects/Alien.js';
 import TeaHouseLife from '../objects/TeaHouseLife.js';
 import PetShopLife from '../objects/PetShopLife.js';
 import CatHouseLife from '../objects/CatHouseLife.js';
 import { GAMES } from '../data/games.js';
 import { gameForFacade, gameLink, isTap } from '../systems/shops.js';
+import { nearestShop } from '../systems/focus.js';
+import { WORLD_WIDTH, LEFT_PAD } from '../systems/world.js';
+import { setLang, onLangChange } from '../i18n/index.js';
+import Hud from '../objects/Hud.js';
 import { FACADES } from '../art/facades/index.js';
 
-const WORLD_SCREENS = 3;
-const WORLD_WIDTH = ART_WIDTH * WORLD_SCREENS;
 const FAR_FACTOR = 0.5;
 const SIDEWALK_TOP = 170;
 const ROAD_TOP = 180;
@@ -41,11 +43,17 @@ export default class StreetScene extends Phaser.Scene {
 
   create() {
     const cam = this.cameras.main;
-    cam.setBounds(0, 0, WORLD_WIDTH * PX, HEIGHT);
+    cam.setBounds(-LEFT_PAD * PX, 0, (WORLD_WIDTH + LEFT_PAD) * PX, HEIGHT);
+    this.settings = this.registry.get('settings');
+    this.settingsPanel = this.registry.get('settingsPanel');
+    this.shops = FACADES.filter((f) => !f.decor).map((f) => {
+      const game = gameForFacade(GAMES, f.id);
+      return { id: game ? game.id : f.id, cx: f.x + f.width / 2, game };
+    });
 
     this.sky = this.add.graphics().setScrollFactor(0).setDepth(0);
-    this.far = this.add.image(0, 0, '__DEFAULT').setOrigin(0).setScrollFactor(FAR_FACTOR).setDepth(1);
-    this.ground = this.add.image(0, 0, '__DEFAULT').setOrigin(0).setDepth(2);
+    this.far = this.add.image(-LEFT_PAD * PX * FAR_FACTOR, 0, '__DEFAULT').setOrigin(0).setScrollFactor(FAR_FACTOR).setDepth(1);
+    this.ground = this.add.image(-LEFT_PAD * PX, 0, '__DEFAULT').setOrigin(0).setDepth(2);
 
     this.facades = FACADES.map((f) => this.add.image(f.x * PX, f.top * PX, '__DEFAULT').setOrigin(0).setDepth(5));
     this.teaHouseLife = new TeaHouseLife(this);
@@ -53,7 +61,7 @@ export default class StreetScene extends Phaser.Scene {
     this.catHouseLife = new CatHouseLife(this);
     this.makeShopsClickable();
 
-    this.alien = new Alien(this, ART_WIDTH / 2, ALIEN_FEET, [WALK_MARGIN, WORLD_WIDTH - WALK_MARGIN]);
+    this.alien = new Alien(this, ART_WIDTH / 2, ALIEN_FEET, [WALK_MARGIN - LEFT_PAD, WORLD_WIDTH - WALK_MARGIN]);
     this.following = true;
     cam.scrollX = this.alien.x * PX - WIDTH / 2;
 
@@ -73,6 +81,33 @@ export default class StreetScene extends Phaser.Scene {
       this.following = true;
     });
 
+    this.hud = new Hud(this, {
+      shops: this.shops,
+      onMusic: () => this.settings.set('muted', !this.settings.get('muted')),
+      onSettings: () => this.settingsPanel.open(),
+      onLang: (lang) => this.settings.set('lang', lang),
+      onDot: (i) => this.walkToShop(i),
+      onEnter: (i) => this.openGame(this.shops[i].game),
+    });
+    this.hud.setLang(this.settings.lang);
+    this.hud.setMusicOn(!this.settings.get('muted'));
+    this.focusIndex = -1;
+
+    const unsubSettings = this.settings.onChange((key, value) => {
+      if (key === 'lang') {
+        setLang(this.settings.lang);
+        document.documentElement.lang = this.settings.lang;
+        this.hud.setLang(this.settings.lang);
+      }
+      if (key === 'muted') this.hud.setMusicOn(!value);
+      if (key === 'time') this.applyTime();
+    });
+    const unsubLang = onLangChange(() => this.hud.refreshTexts());
+    this.events.once('shutdown', () => {
+      unsubSettings();
+      unsubLang();
+    });
+
     this.applyTime();
     this.time.addEvent({ delay: 30000, loop: true, callback: () => this.applyTime() });
   }
@@ -86,14 +121,28 @@ export default class StreetScene extends Phaser.Scene {
       this.facades[i].input.cursor = 'pointer';
       this.facades[i].on('pointerup', (pointer) => {
         if (this.dragging || !isTap(pointer, DRAG_THRESHOLD)) return;
-        window.location.href = gameLink(game);
+        this.openGame(game);
       });
     });
   }
 
+  openGame(game) {
+    if (!game) return;
+    this.settings.set('lastGame', game.id);
+    window.location.href = gameLink(game, this.settings.lang);
+  }
+
+  walkToShop(index) {
+    this.alien.walkTo(this.shops[index].cx);
+    this.following = true;
+  }
+
   applyTime() {
-    const { sky, dark } = skyAt(hourOf(new Date()));
+    const hour = effectiveHour(new Date(), this.settings.get('time'));
+    const { sky, dark } = skyAt(hour);
     const colors = scenePalette(dark);
+    this.hud.setClock(formatClock(hour));
+    this.hud.setPalette(colors);
 
     this.sky.clear();
     sky.forEach((color, i) => {
@@ -101,7 +150,7 @@ export default class StreetScene extends Phaser.Scene {
       this.sky.fillRect(0, i * 20 * PX, WIDTH, 20 * PX);
     });
 
-    const farWidth = Math.ceil(ART_WIDTH + (WORLD_WIDTH - ART_WIDTH) * FAR_FACTOR);
+    const farWidth = Math.ceil(ART_WIDTH + (WORLD_WIDTH + LEFT_PAD - ART_WIDTH) * FAR_FACTOR);
     canvasTexture(this, 'far', farWidth, ART_HEIGHT, ({ rect }) => {
       for (let x = 0; x < farWidth; x += ART_WIDTH) {
         FAR_BLOCKS.forEach(([bx, bw, top]) => rect(x + bx, top, bw, 100 - top, colors.far));
@@ -109,13 +158,14 @@ export default class StreetScene extends Phaser.Scene {
     });
     this.far.setTexture('far');
 
-    canvasTexture(this, 'ground', WORLD_WIDTH, ROAD_BOTTOM, ({ rect }) => {
-      rect(0, SIDEWALK_TOP, WORLD_WIDTH, 10, colors.side);
-      rect(0, SIDEWALK_TOP, WORLD_WIDTH, 1, colors.sideHi);
-      rect(0, ROAD_TOP - 2, WORLD_WIDTH, 2, colors.curb);
-      for (let x = 6; x < WORLD_WIDTH; x += 14) rect(x, SIDEWALK_TOP + 1, 1, 7, colors.sideDark);
-      rect(0, ROAD_TOP, WORLD_WIDTH, ROAD_BOTTOM - ROAD_TOP, colors.road);
-      for (let x = 4; x < WORLD_WIDTH; x += 22) rect(x, 197, 11, 1, colors.lane);
+    const groundWidth = WORLD_WIDTH + LEFT_PAD;
+    canvasTexture(this, 'ground', groundWidth, ROAD_BOTTOM, ({ rect }) => {
+      rect(0, SIDEWALK_TOP, groundWidth, 10, colors.side);
+      rect(0, SIDEWALK_TOP, groundWidth, 1, colors.sideHi);
+      rect(0, ROAD_TOP - 2, groundWidth, 2, colors.curb);
+      for (let x = 6; x < groundWidth; x += 14) rect(x, SIDEWALK_TOP + 1, 1, 7, colors.sideDark);
+      rect(0, ROAD_TOP, groundWidth, ROAD_BOTTOM - ROAD_TOP, colors.road);
+      for (let x = 4; x < groundWidth; x += 22) rect(x, 197, 11, 1, colors.lane);
     });
     this.ground.setTexture('ground');
 
@@ -139,6 +189,11 @@ export default class StreetScene extends Phaser.Scene {
     }
     this.alien.update(delta);
     this.petShopLife.update(delta);
+    const focus = nearestShop(cam.scrollX / PX + ART_WIDTH / 2, this.shops);
+    if (focus !== this.focusIndex) {
+      this.focusIndex = focus;
+      this.hud.setFocus(focus);
+    }
     if (this.following) {
       const wanted = this.alien.x * PX - WIDTH / 2;
       cam.scrollX += (wanted - cam.scrollX) * FOLLOW_LERP;
