@@ -106,11 +106,10 @@ export default class Customer {
   }
 
   showWish() {
-    const { customerId, requestId, hinted } = this.state.visit;
+    const { requestId, hinted } = this.state.visit;
     const lines = [t(`request.${requestId}.line1`)];
     if (hinted) lines.push(t(`request.${requestId}.line2`));
     this.bubble.show({
-      title: t(`customer.${customerId}`),
       body: lines.join('\n'),
       footer: hinted ? null : t('ui.hint'),
       onClick: hinted ? null : () => this.state.askHint(),

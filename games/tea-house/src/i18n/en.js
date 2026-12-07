@@ -45,12 +45,6 @@ export default {
   'ui.tip': '+{tip} coins',
   'ui.newBlend': 'new blend!',
 
-  'customer.mira': 'Mira',
-  'customer.theo': 'Theo',
-  'customer.june': 'June',
-  'customer.otto': 'Otto',
-  'customer.nana': 'Nana Rose',
-  'customer.sami': 'Sami',
 
   'request.warm_up.line1': 'Brr... something to warm me up, with a sweet touch?',
   'request.warm_up.line2': 'Mostly warm, and a little sweet.',

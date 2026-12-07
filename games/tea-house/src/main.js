@@ -1,9 +1,11 @@
 import { WIDTH, HEIGHT } from './art/pixel.js';
 import { PALETTE } from './art/palette.js';
-import { t } from './i18n/index.js';
+import { t, setLanguage, detectLanguage, getLanguage } from './i18n/index.js';
 import BootScene from './scenes/BootScene.js';
 import TeaShopScene from './scenes/TeaShopScene.js';
 
+setLanguage(detectLanguage());
+document.documentElement.lang = getLanguage();
 document.title = t('game.title');
 
 new Phaser.Game({

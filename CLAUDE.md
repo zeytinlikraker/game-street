@@ -150,6 +150,8 @@ Kararlar: kedi ölçeği 3 kalır (kitten 2, young 2.5); isim girişi yok, hazı
 - Adım 3 tamam: 11 mini oyun 360x480'e yeniden yerleştirildi (sistem fontu, `t()` ile TR/EN); `GameSelectScene` (2 sütun, pixel ikonlar, talimat paneli), `IdCardScene` (`<` `>` ile hazır isim seçimi, `cat-renamed` olayı) ve `WardrobeScene` (dikey, pixel aksesuar ikonları) yeniden yazıldı. Not: renk değişince `cat_sheet` dokusu yeniden üretildiği için dokuya bağlı animasyonlar (`wardrobe_idle`, `idcard_idle`, `cat_*`) silinip yeniden kurulmalı; yoksa `sourceSize` null hatası verir.
 - Açık: ses hâlâ eski `soundManager` (Adım 4). Adım 4'e eklenen iş: kedi tamagotchinin müziği değişecek; Tea House ve Aquarium'daki generatif lofi (`audio/lofi.js`, `systems/music.js`) tüm oyunlarda aynı çalacak, mini oyunlarda da (eski `startGameBGM` müziği kalkar).
 
+Yapılacaklar (sonraya): Ayarları üç oyunda ve Game Street'te tutarlı yap: müzik/efekt seviyeleri ve sessiz anahtarı ortak `localStorage` anahtarlarından okunsun/yazılsın (aynı kaynak, aynı varsayılanlar). Oyun sayfaları arasında lofi'nin kesintisiz sürmesi (Game Street'i tek sayfa + iframe yapmak) şimdilik yapılmayacak; her oyun kendi sayfasında aynı lofi'yi çalar.
+
 Önerilen adımlar (her adımda onay):
 1. Kedi koduna ve kayıt şemasına bakıp ne korunacağını belirle (kedi çizimi, mini oyun mantıkları, kayıt). Mini oyunların hangi koordinat sistemine bağlı olduğunu çıkar (çoğu 480x360 sabit).
 2. Tuvali 360x480 yap: Game sahnesini dikey düzene çevir (kedi ortada, üstte durum çubukları, altta aksiyon butonları), HUD'u Phaser içine al, DOM elemanlarını kaldır. Tea House'un `HudControls`/`Button`/`Overlay` kalıplarını örnek al.
